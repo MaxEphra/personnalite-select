@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>MAXT Admin | Personnalité Select</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+  <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+  <style>
+    :root {
+      --bg: #06070a;
+      --surface: #0d0f14;
+      --surface-2: #14161e;
+      --surface-3: #1c1f2a;
+      --border: #1a1d28;
+      --text: #d8dae2;
+      --text-muted: #505672;
+      --green: #00ff88;
+      --red: #ff2a4a;
+      --acid: #caff00;
+      --acid-dim: rgba(202, 255, 0, 0.1);
+      --accent: #7c4dff;
+      --yellow: #ffab00;
+      --teal: #00ffc2;
+      --panel: #1e1e30;
+      --f-d: "Orbitron", monospace;
+      --f-m: "Share Tech Mono", monospace;
+      --f-b: "Exo 2", sans-serif;
+      --table-hover: rgba(202, 255, 0, 0.08);
+    }
+    body.light-theme {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface-2: #f8f9fa;
+      --surface-3: #e9ecef;
+      --border: #dee2e6;
+      --text: #212529;
+      --text-muted: #6c757d;
+      --green: #28a745;
+      --red: #dc3545;
+      --acid: #2b9348;
+      --acid-dim: rgba(43, 147, 72, 0.1);
+      --accent: #4361ee;
+      --yellow: #ffc107;
+      --teal: #20c997;
+      --table-hover: rgba(0, 0, 0, 0.05);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+    .admin-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+    /* SIDEBAR */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 280px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border-right: 1px solid var(--border);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease, width 0.3s ease;
+      transform: translateX(-100%);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar.collapsed { width: 80px; }
+    .sidebar.collapsed .sidebar-header h2,
+    .sidebar.collapsed .nav-item span,
+    .sidebar.collapsed .sidebar-footer span { display: none; }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 12px 0; }
+    .sidebar.collapsed .sidebar-header { justify-content: center; }
+    .sidebar-header {
+      padding: 20px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-header img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--acid);
+    }
+    .sidebar-header h2 {
+      font-family: var(--f-d);
+      font-size: 1.2rem;
+      color: var(--acid);
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 0;
+      overflow-y: auto;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+    }
+    .nav-item i { width: 24px; font-size: 1.1rem; }
+    .nav-item:hover { background: var(--acid-dim); color: var(--acid); }
+    .nav-item.active {
+      background: linear-gradient(90deg, var(--acid-dim), transparent);
+      border-left-color: var(--acid);
+      color: var(--acid);
+    }
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .collapse-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+    /* MAIN CONTENT */
+    .main-content {
+      flex: 1;
+      margin-left: 0;
+      transition: margin-left 0.3s ease;
+      padding: 20px;
+    }
+    @media (min-width: 992px) {
+      .sidebar { transform: translateX(0); }
+      .main-content { margin-left: 280px; }
+      .sidebar.collapsed + .main-content { margin-left: 80px; }
+      .menu-toggle { display: none; }
+    }
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .topbar h1 {
+      font-family: var(--f-d);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--acid);
+    }
+    .search-box {
+      background: var(--surface-2);
+      border-radius: 40px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 6px 0;
+      width: 200px;
+      outline: none;
+    }
+    .btn-logout {
+      background: rgba(255,42,74,0.2);
+      border: 1px solid var(--red);
+      padding: 8px 20px;
+      border-radius: 40px;
+      color: var(--red);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-logout:hover { background: var(--red); color: white; }
+    /* CARDS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .stat-card {
+      background: var(--surface-2);
+      border-radius: 24px;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 800;
+      font-family: monospace;
+      color: var(--acid);
+    }
+    /* DATA TABLES CUSTOM */
+    .data-table-wrapper {
+      background: var(--surface-2);
+      border-radius: 24px;
+      padding: 20px;
+      overflow-x: auto;
+      margin-top: 20px;
+    }
+    table.dataTable {
+      width: 100% !important;
+      margin-top: 0 !important;
+      border-collapse: collapse;
+    }
+    table.dataTable thead th {
+      background: var(--surface-3);
+      color: var(--acid);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 8px;
+    }
+    table.dataTable tbody td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    table.dataTable tbody tr:hover {
+      background: var(--table-hover);
+    }
+    .dataTables_length, .dataTables_filter { display: none; }
+    .dataTables_info {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .dataTables_paginate {
+      margin-top: 16px;
+      text-align: right;
+    }
+    .paginate_button {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      margin: 0 2px;
+      border-radius: 30px;
+      cursor: pointer;
+      color: var(--text);
+      transition: 0.2s;
+    }
+    .paginate_button.current {
+      background: var(--acid);
+      color: black;
+      border-color: var(--acid);
+    }
+    .paginate_button:hover:not(.current) {
+      background: var(--acid-dim);
+    }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .badge-active { background: rgba(0,255,136,0.2); color: var(--green); }
+    .badge-suspended { background: rgba(255,171,0,0.2); color: var(--yellow); }
+    .badge-banned { background: rgba(255,42,74,0.2); color: var(--red); }
+    .badge-pending { background: rgba(255,171,0,0.2); color: var(--yellow); }
+    .action-btn {
+      background: var(--surface-3);
+      border: none;
+      border-radius: 30px;
+      padding: 6px 12px;
+      color: var(--acid);
+      cursor: pointer;
+      font-size: 0.7rem;
+      transition: 0.2s;
+      margin: 2px;
+    }
+    .action-btn:hover { background: var(--acid); color: black; }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.2s;
+    }
+    .modal-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .modal-container {
+      background: linear-gradient(145deg, #121624, #0a0c12);
+      border: 1px solid rgba(124,77,255,0.3);
+      border-radius: 32px;
+      width: 90%;
+      max-width: 480px;
+      padding: 28px;
+      box-shadow: 0 25px 45px rgba(0,0,0,0.6);
+    }
+    body.light-theme .modal-container {
+      background: white;
+      border-color: #ddd;
+    }
+    .modal-container h3 { color: var(--acid); margin-bottom: 20px; font-family: var(--f-d); }
+    .modal-container input, .modal-container select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 12px 16px;
+      color: var(--text);
+      margin: 10px 0;
+    }
+    .modal-container button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(95deg, #7c4dff, #b47cff);
+      border: none;
+      border-radius: 40px;
+      color: white;
+      cursor: pointer;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border-left: 4px solid var(--green);
+      padding: 12px 20px;
+      border-radius: 16px;
+      z-index: 1100;
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+    .section { display: none; animation: fadeIn 0.3s ease; }
+    .section.active-section { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .menu-toggle {
+      background: var(--surface-2);
+      border: none;
+      color: var(--text);
+      font-size: 1.3rem;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .settings-group {
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+<div class="admin-wrapper">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img src="https://img.icons8.com/?size=48&id=RxpP4tTaUhYX&format=png" alt="Avatar">
+      <h2>MAXT Admin</h2>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item" data-section="dashboard"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></div>
+      <div class="nav-item" data-section="users"><i class="fas fa-users"></i><span>Usuários</span></div>
+      <div class="nav-item" data-section="banned"><i class="fas fa-ban"></i><span>Banidos</span></div>
+      <div class="nav-item" data-section="suspended"><i class="fas fa-pause-circle"></i><span>Suspensos</span></div>
+      <div class="nav-item" data-section="deposits"><i class="fas fa-arrow-down"></i><span>Depósitos</span></div>
+      <div class="nav-item" data-section="withdrawals"><i class="fas fa-arrow-up"></i><span>Saques</span></div>
+      <div class="nav-item" data-section="transfers"><i class="fas fa-exchange-alt"></i><span>Transferências</span></div>
+      <div class="nav-item" data-section="investments"><i class="fas fa-chart-line"></i><span>Investimentos</span></div>
+      <div class="nav-item" data-section="redeems"><i class="fas fa-hand-holding-usd"></i><span>Resgates</span></div>
+      <div class="nav-item" data-section="ledger"><i class="fas fa-book"></i><span>Ledger</span></div>
+      <div class="nav-item" data-section="messages"><i class="fas fa-envelope"></i><span>Mensagens</span></div>
+      <div class="nav-item" data-section="schedule"><i class="fas fa-calendar-alt"></i><span>Agenda</span></div>
+      <div class="nav-item" data-section="settings"><i class="fas fa-cog"></i><span>Configurações</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="collapse-btn" id="collapseBtn"><i class="fas fa-chevron-left"></i></button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+      <h1 id="currentSectionTitle">Dashboard</h1>
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearch" placeholder="Buscar usuários...">
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="action-btn" onclick="toggleTheme()">🌓 Tema</button>
+        <button class="btn-logout" onclick="logout()">Sair</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboardSection" class="section active-section">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="value" id="totalUsers">0</div><div>Usuários Totais</div></div>
+        <div class="stat-card"><div class="value" id="totalSupply">0</div><div>Saldo Total (MAXT)</div></div>
+        <div class="stat-card"><div class="value" id="pendingWithdrawals">0</div><div>Saques Pendentes</div></div>
+        <div class="stat-card"><div class="value" id="totalInvested">0</div><div>Total Investido (USDT)</div></div>
+      </div>
+      <div class="data-table-wrapper"><h3 style="color: var(--acid); margin-bottom: 16px;">Últimas Atividades</h3><div id="recentLedger" style="max-height: 300px; overflow-y: auto;"></div></div>
+    </div>
+
+    <!-- USUÁRIOS -->
+    <div id="usersSection" class="section">
+      <div class="data-table-wrapper">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;"><h3 style="color: var(--acid);">Usuários</h3><button class="action-btn" onclick="openCreateUserModal()">+ Novo Usuário</button></div>
+        <table id="usersTable" class="display" style="width:100%">
+          <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>IP</th><th>Saldo (MAXT)</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BANIDOS / SUSPENSOS -->
+    <div id="bannedSection" class="section"><div class="data-table-wrapper"><h3 style="color: var(--acid);">Usuários Banidos</h3><table id="bannedTable"><thead><th>ID</th><th>Nome</th><th>E-mail</th><th>IP</th><th>Saldo</th></thead><tbody id="bannedTableBody"></tbody></table></div></div>
+    <div id="suspendedSection" class="section"><div class="data-table-wrapper"><h3 style="color: var(--acid);">Usuários Suspensos</h3><table id="suspendedTable"><thead><th>ID</th><th>Nome</th><th>E-mail</th><th>IP</th><th>Saldo</th></thead><tbody id="suspendedTableBody"></tbody></table></div></div>
+
+    <!-- DEPÓSITOS -->
+    <div id="depositsSection" class="section">
+      <div class="data-table-wrapper">
+        <h3 style="color: var(--acid);">Histórico de Depósitos</h3>
+        <table id="depositsTable" class="display">
+          <thead><th>Data</th><th>Usuário (ID)</th><th>Valor</th><th>Moeda</th></thead>
+          <tbody id="depositsList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SAQUES -->
+    <div id="withdrawalsSection" class="section">
+      <div class="data-table-wrapper">
+        <h3 style="color: var(--acid);">Solicitações de Saque</h3>
+        <table id="withdrawalsTable" class="display">
+          <thead><th>Data</th><th>Usuário</th><th>Valor (MAXT)</th><th>Endereço</th><th>Status</th><th>Ações</th></thead>
+          <tbody id="withdrawalsList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TRANSFERÊNCIAS -->
+    <div id="transfersSection" class="section">
+      <div class="data-table-wrapper">
+        <h3 style="color: var(--acid);">Transferências</h3>
+        <table id="transfersTable" class="display">
+          <thead><th>Data</th><th>De (ID)</th><th>Para (ID)</th><th>Valor (MAXT)</th></thead>
+          <tbody id="transfersList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- INVESTIMENTOS -->
+    <div id="investmentsSection" class="section">
+      <div class="data-table-wrapper">
+        <h3 style="color: var(--acid);">Investimentos Ativos</h3>
+        <table id="investmentsTable" class="display">
+          <thead><th>Usuário</th><th>Plano</th><th>Valor (USDT)</th><th>Rendimento</th><th>Resgate</th></thead>
+          <tbody id="investmentsList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RESGATES -->
+    <div id="redeemsSection" class="section">
+      <div class="data-table-wrapper">
+        <h3 style="color: var(--acid);">Resgates Realizados</h3>
+        <table id="redeemsTable" class="display">
+          <thead><th>Usuário</th><th>Plano</th><th>Valor</th><th>Data Resgate</th></thead>
+          <tbody id="redeemsList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LEDGER -->
+    <div id="ledgerSection" class="section">
+      <div class="data-table-wrapper">
+        <h3 style="color: var(--acid);">Registro Geral (Ledger)</h3>
+        <table id="ledgerTable" class="display">
+          <thead><th>Data</th><th>ID Usuário</th><th>Nome</th><th>IP</th><th>Tipo</th><th>Valor</th><th>Moeda</th></thead>
+          <tbody id="ledgerList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MENSAGENS -->
+    <div id="messagesSection" class="section">
+      <div class="data-table-wrapper">
+        <h3 style="color: var(--acid);">Mensagens dos Usuários</h3>
+        <table id="messagesTable" class="display">
+          <thead><th>Data</th><th>Usuário</th><th>Mensagem</th><th>Ações</th></thead>
+          <tbody id="messagesList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AGENDA -->
+    <div id="scheduleSection" class="section">
+      <div class="data-table-wrapper">
+        <h3 style="color: var(--acid);">Agenda de Resgates</h3>
+        <table id="scheduleTable" class="display">
+          <thead><th>ID Usuário</th><th>Email</th><th>Data Lembrete</th><th>Ações</th></thead>
+          <tbody id="scheduleList"></tbody>
+        </table>
+        <button class="action-btn" style="margin-top: 20px;" onclick="openAddScheduleModal()">+ Adicionar lembrete</button>
+      </div>
+    </div>
+
+    <!-- CONFIGURAÇÕES -->
+    <div id="settingsSection" class="section">
+      <div class="data-table-wrapper">
+        <h3 style="color: var(--acid);">Configurações do Sistema</h3>
+        <div class="settings-group">
+          <h4>📦 Backup Completo</h4>
+          <button class="action-btn" onclick="exportFullBackup()">📥 Exportar Backup Integral (JSON)</button>
+          <button class="action-btn" onclick="importBackup()">📤 Importar Backup</button>
+          <input type="file" id="backupFile" accept=".json" style="display:none;" onchange="restoreBackup(this)">
+        </div>
+        <div class="settings-group">
+          <h4>⚙️ Exportação Seletiva de Dados</h4>
+          <div class="filter-row">
+            <select id="exportType" class="action-btn" style="background: var(--surface-3);">
+              <option value="users">Usuários</option>
+              <option value="deposits">Depósitos</option>
+              <option value="withdrawals">Saques</option>
+              <option value="transfers">Transferências</option>
+              <option value="investments">Investimentos</option>
+              <option value="ledger">Ledger</option>
+              <option value="messages">Mensagens</option>
+            </select>
+            <input type="text" id="exportUserId" placeholder="ID do usuário (opcional)">
+            <input type="date" id="exportDateStart" placeholder="Data inicial">
+            <input type="date" id="exportDateEnd" placeholder="Data final">
+            <button class="action-btn" onclick="exportSelective()">📄 Exportar Selecionado</button>
+          </div>
+          <p style="font-size: 0.7rem; color: var(--text-muted);">Deixe ID em branco para todos. Datas opcionais.</p>
+        </div>
+        <div class="settings-group">
+          <h4>🧹 Manutenção</h4>
+          <button class="action-btn" onclick="clearAllData()" style="background:#ff2a4a20; color:var(--red);">⚠️ Limpar Todos os Dados</button>
+        </div>
+        <div class="settings-group">
+          <h4>🔔 Notificações</h4>
+          <label><input type="checkbox" id="notifyCheckbox"> Receber notificações de novos saques</label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAIS -->
+<div id="actionModal" class="modal-overlay"><div class="modal-container"><h3 id="modalTitle">Ação</h3><div id="modalBody"></div><button onclick="closeModal()">Fechar</button></div></div>
+<div id="createUserModal" class="modal-overlay"><div class="modal-container"><h3>Criar Novo Usuário</h3><input type="text" id="newUserName" placeholder="Nome completo"><input type="email" id="newUserEmail" placeholder="E-mail"><input type="password" id="newUserPass" placeholder="Senha"><button onclick="createUser()">Criar</button><button onclick="closeCreateUserModal()">Cancelar</button></div></div>
+<div id="addScheduleModal" class="modal-overlay"><div class="modal-container"><h3>Adicionar Lembrete de Resgate</h3><input type="text" id="scheduleUserId" placeholder="ID do usuário"><input type="email" id="scheduleUserEmail" placeholder="E-mail"><input type="date" id="scheduleDate"><button onclick="addSchedule()">Salvar</button><button onclick="closeAddScheduleModal()">Cancelar</button></div></div>
+
+<script>
+  // ==================== DADOS GLOBAIS ====================
+  let users = JSON.parse(localStorage.getItem('max_users')) || {};
+  let wallets = JSON.parse(localStorage.getItem('max_wallets')) || {};
+  let ledger = JSON.parse(localStorage.getItem('max_ledger')) || [];
+  let withdrawals = JSON.parse(localStorage.getItem('max_withdrawals')) || [];
+  let investments = JSON.parse(localStorage.getItem('max_investments')) || [];
+  let bannedUsers = JSON.parse(localStorage.getItem('max_banned')) || [];
+  let suspendedUsers = JSON.parse(localStorage.getItem('max_suspended')) || [];
+  let messages = JSON.parse(localStorage.getItem('max_messages')) || [];
+  let schedules = JSON.parse(localStorage.getItem('max_schedules')) || [];
+
+  let currentUser = JSON.parse(localStorage.getItem('max_currentUser')) || null;
+  if (!currentUser || currentUser.role !== 'superadmin') {
+    alert("Acesso negado. Redirecionando para login administrativo.");
+    window.location.href = 'admin_login.html';
+  }
+
+  function persist() {
+    localStorage.setItem('max_users', JSON.stringify(users));
+    localStorage.setItem('max_wallets', JSON.stringify(wallets));
+    localStorage.setItem('max_ledger', JSON.stringify(ledger));
+    localStorage.setItem('max_withdrawals', JSON.stringify(withdrawals));
+    localStorage.setItem('max_investments', JSON.stringify(investments));
+    localStorage.setItem('max_banned', JSON.stringify(bannedUsers));
+    localStorage.setItem('max_suspended', JSON.stringify(suspendedUsers));
+    localStorage.setItem('max_messages', JSON.stringify(messages));
+    localStorage.setItem('max_schedules', JSON.stringify(schedules));
+  }
+
+  function showToast(msg, type='info') {
+    let toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.style.borderLeftColor = type === 'error' ? '#ff2a4a' : '#00ff88';
+    toast.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-triangle' : 'fa-check-circle'} mr-2"></i> ${msg}`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+
+  function updateWalletBalance(userId, deltaAvail, deltaLock=0) {
+    if (!wallets[userId]) wallets[userId] = { available: 0, locked: 0 };
+    wallets[userId].available = Math.max(0, wallets[userId].available + deltaAvail);
+    wallets[userId].locked = Math.max(0, wallets[userId].locked + deltaLock);
+    persist();
+  }
+  function addLedgerEntry(userId, type, amount, currency, meta={}) {
+    ledger.unshift({ userId, type, amount, currency, meta, timestamp: Date.now() });
+    if (ledger.length > 500) ledger.pop();
+    persist();
+  }
+
+  // ==================== RENDERIZAÇÕES ====================
+  function updateStats() {
+    document.getElementById('totalUsers').innerText = Object.keys(users).length;
+    let totalSupply = 0; Object.values(wallets).forEach(w => totalSupply += w.available + w.locked);
+    document.getElementById('totalSupply').innerText = totalSupply.toFixed(2);
+    document.getElementById('pendingWithdrawals').innerText = withdrawals.filter(w => w.status === 'requested').length;
+    let totalInv = 0; investments.filter(i => i.status === 'active').forEach(i => totalInv += i.amountUsdt);
+    document.getElementById('totalInvested').innerText = totalInv.toFixed(2);
+    const recent = ledger.slice(0, 20);
+    document.getElementById('recentLedger').innerHTML = recent.map(l => `<div style="border-bottom:1px solid var(--border); padding:8px;"><small>${new Date(l.timestamp).toLocaleString()}</small> - <strong>${users[l.userId]?.name || l.userId}</strong> - ${l.type} ${l.amount} ${l.currency}</div>`).join('');
+  }
+
+  let usersTable = null;
+  function renderUsersTable() {
+    const tbody = document.getElementById('usersTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    Object.values(users).forEach(u => {
+      const w = wallets[u.id] || { available: 0 };
+      const isBanned = bannedUsers.includes(u.id);
+      const isSuspended = suspendedUsers.includes(u.id);
+      let status = 'Ativo', statusClass = 'badge-active';
+      if (isBanned) { status = 'Banido'; statusClass = 'badge-banned'; }
+      else if (isSuspended) { status = 'Suspenso'; statusClass = 'badge-suspended'; }
+      const row = tbody.insertRow();
+      row.insertCell(0).innerHTML = u.id;
+      row.insertCell(1).innerHTML = u.name;
+      row.insertCell(2).innerHTML = u.email;
+      row.insertCell(3).innerHTML = u.ip || '—';
+      row.insertCell(4).innerHTML = `<span style="color:var(--green);">${w.available.toFixed(2)}</span>`;
+      row.insertCell(5).innerHTML = `<span class="badge ${statusClass}">${status}</span>`;
+      row.insertCell(6).innerHTML = `<button class="action-btn" onclick="showUserActions('${u.id}', '${u.name}')"><i class="fas fa-plus"></i> Ações</button>`;
+    });
+    if (usersTable) usersTable.destroy();
+    usersTable = $('#usersTable').DataTable({
+      pageLength: 25,
+      language: { info: "_START_ a _END_ de _TOTAL_ registros" },
+      dom: '<"top"i>rt<"bottom"p>',
+      order: [[0, 'asc']]
+    });
+    document.getElementById('globalSearch').oninput = () => usersTable.search(document.getElementById('globalSearch').value).draw();
+  }
+
+  function renderBannedSuspended() {
+    const bannedTbody = document.getElementById('bannedTableBody');
+    const suspendedTbody = document.getElementById('suspendedTableBody');
+    if (!bannedTbody || !suspendedTbody) return;
+    bannedTbody.innerHTML = ''; suspendedTbody.innerHTML = '';
+    Object.values(users).forEach(u => {
+      const w = wallets[u.id] || { available: 0 };
+      if (bannedUsers.includes(u.id)) {
+        let row = bannedTbody.insertRow();
+        row.insertCell(0).innerHTML = u.id;
+        row.insertCell(1).innerHTML = u.name;
+        row.insertCell(2).innerHTML = u.email;
+        row.insertCell(3).innerHTML = u.ip || '—';
+        row.insertCell(4).innerHTML = w.available.toFixed(2);
+      } else if (suspendedUsers.includes(u.id)) {
+        let row = suspendedTbody.insertRow();
+        row.insertCell(0).innerHTML = u.id;
+        row.insertCell(1).innerHTML = u.name;
+        row.insertCell(2).innerHTML = u.email;
+        row.insertCell(3).innerHTML = u.ip || '—';
+        row.insertCell(4).innerHTML = w.available.toFixed(2);
+      }
+    });
+    $('#bannedTable').DataTable({ dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+    $('#suspendedTable').DataTable({ dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+  }
+
+  function renderDeposits() {
+    const tbody = document.getElementById('depositsList');
+    if (!tbody) return;
+    const deposits = ledger.filter(l => l.type === 'deposit' || l.type === 'conversion');
+    tbody.innerHTML = deposits.map(d => `<tr>
+      <td>${new Date(d.timestamp).toLocaleString()}</td>
+      <td>${d.userId} (${users[d.userId]?.name || '?'})</td>
+      <td>${d.amount}</td>
+      <td>${d.currency}</td>
+    </tr>`).join('');
+    $('#depositsTable').DataTable({ dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+  }
+
+  function renderWithdrawals() {
+    const tbody = document.getElementById('withdrawalsList');
+    if (!tbody) return;
+    tbody.innerHTML = withdrawals.map(w => {
+      const user = users[w.userId] || { name: 'Desconhecido' };
+      return `<table>
+        <td>${new Date(w.createdAt).toLocaleString()}</td>
+        <td>${user.name} (${w.userId})</td>
+        <td>${w.amount}</td>
+        <td>${w.address}</td>
+        <td><span class="badge ${w.status === 'requested' ? 'badge-pending' : (w.status === 'approved' ? 'badge-active' : 'badge-banned')}">${w.status}</span></td>
+        <td>${w.status === 'requested' ? `<button class="action-btn" onclick="adminApproveSingleWithdrawal('${w.id}')">Aprovar</button> <button class="action-btn" onclick="adminRejectSingleWithdrawal('${w.id}')">Rejeitar</button>` : '-'}</td>
+      </tr>`;
+    }).join('');
+    $('#withdrawalsTable').DataTable({ dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+  }
+
+  function renderTransfers() {
+    const tbody = document.getElementById('transfersList');
+    if (!tbody) return;
+    const transfers = ledger.filter(l => l.type === 'transfer_out' || l.type === 'transfer_in');
+    tbody.innerHTML = transfers.map(t => `<tr>
+      <td>${new Date(t.timestamp).toLocaleString()}</td>
+      <td>${t.userId} (${users[t.userId]?.name || '?'})</td>
+      <td>${t.meta?.to || t.meta?.from || '-'}</td>
+      <td>${t.amount}</td>
+    </tr>`).join('');
+    $('#transfersTable').DataTable({ dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+  }
+
+  function renderInvestments() {
+    const tbody = document.getElementById('investmentsList');
+    if (!tbody) return;
+    const active = investments.filter(i => i.status === 'active');
+    tbody.innerHTML = active.map(i => `<tr>
+      <td>${users[i.userId]?.name || i.userId}</td>
+      <td>${i.type.toUpperCase()}</td>
+      <td>${i.amountUsdt}</td>
+      <td>${i.yieldPercent}%</td>
+      <td>${new Date(i.endDate).toLocaleDateString()}</td>
+    </tr>`).join('');
+    $('#investmentsTable').DataTable({ dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+  }
+
+  function renderRedeems() {
+    const tbody = document.getElementById('redeemsList');
+    if (!tbody) return;
+    const redeemed = investments.filter(i => i.status === 'redeemed');
+    tbody.innerHTML = redeemed.map(i => `<tr>
+      <td>${users[i.userId]?.name || i.userId}</td>
+      <td>${i.type}</td>
+      <td>${i.amountUsdt}</td>
+      <td>${new Date(i.endDate).toLocaleDateString()}</td>
+    </tr>`).join('');
+    $('#redeemsTable').DataTable({ dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+  }
+
+  function renderLedger() {
+    const tbody = document.getElementById('ledgerList');
+    if (!tbody) return;
+    tbody.innerHTML = ledger.slice(0, 200).map(l => `<tr>
+      <td>${new Date(l.timestamp).toLocaleString()}</td>
+      <td>${l.userId} (${users[l.userId]?.name || '?'})</td>
+      <td>${users[l.userId]?.ip || '-'}</td>
+      <td>${l.type}</td>
+      <td>${l.amount}</td>
+      <td>${l.currency}</td>
+    </tr>`).join('');
+    $('#ledgerTable').DataTable({ dom: '<"top"i>rt<"bottom"p>', pageLength: 25, order: [[0, 'desc']], destroy: true });
+  }
+
+  function renderMessages() {
+    const tbody = document.getElementById('messagesList');
+    if (!tbody) return;
+    // Ordena por data decrescente e limita a 100
+    const sorted = [...messages].sort((a,b) => b.timestamp - a.timestamp).slice(0, 100);
+    tbody.innerHTML = sorted.map(m => {
+      // Para cada mensagem, exibe o nome do usuário ou "Admin"
+      const sender = m.isAdmin ? 'Admin' : (m.userName || 'Usuário');
+      return `<tr>
+        <td>${new Date(m.timestamp).toLocaleString()}</td>
+        <td>${sender} (${m.userEmail || m.userId})</td>
+        <td>${m.message}</td>
+        <td><button class="action-btn" onclick="replyToUser('${m.userId}')">Responder</button></td>
+      </table>`;
+    }).join('');
+    if ($.fn.DataTable.isDataTable('#messagesTable')) $('#messagesTable').DataTable().destroy();
+    $('#messagesTable').DataTable({ dom: '<"top"i>rt<"bottom"p>', pageLength: 25, order: [[0, 'desc']] });
+  }
+
+  function renderSchedule() {
+    const tbody = document.getElementById('scheduleList');
+    if (!tbody) return;
+    tbody.innerHTML = schedules.map(s => `<tr>
+      <td>${s.userId} (${s.userName || '?'})</td>
+      <td>${s.userEmail}</td>
+      <td>${new Date(s.date).toLocaleDateString()}</td>
+      <td><button class="action-btn" onclick="deleteSchedule('${s.id}')">Remover</button></td>
+    </tr>`).join('');
+    $('#scheduleTable').DataTable({ dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+  }
+
+  // ==================== FUNÇÕES ADMIN ====================
+  window.showUserActions = (userId, userName) => {
+    const modal = document.getElementById('actionModal');
+    document.getElementById('modalTitle').innerText = `Ações para ${userName}`;
+    document.getElementById('modalBody').innerHTML = `
+      <button class="action-btn" style="width:100%; margin:6px 0;" onclick="adminAddBalance('${userId}')">➕ Adicionar Saldo</button>
+      <button class="action-btn" style="width:100%; margin:6px 0;" onclick="adminRemoveBalance('${userId}')">➖ Remover Saldo</button>
+      <button class="action-btn" style="width:100%; margin:6px 0;" onclick="adminLockBalance('${userId}')">🔒 Bloquear Saldo</button>
+      <button class="action-btn" style="width:100%; margin:6px 0;" onclick="adminUnlockBalance('${userId}')">🔓 Liberar Bloqueio</button>
+      <button class="action-btn" style="width:100%; margin:6px 0;" onclick="adminSuspendUser('${userId}')">⏸️ Suspender</button>
+      <button class="action-btn" style="width:100%; margin:6px 0;" onclick="adminBanUser('${userId}')">🚫 Banir</button>
+      <button class="action-btn" style="width:100%; margin:6px 0;" onclick="adminApproveWithdrawals('${userId}')">✅ Aprovar Saques Pendentes</button>
+      <button class="action-btn" style="width:100%; margin:6px 0;" onclick="adminViewHistory('${userId}')">📜 Ver Histórico</button>
+    `;
+    modal.classList.add('active');
+  };
+  window.closeModal = () => document.getElementById('actionModal').classList.remove('active');
+  window.adminViewHistory = (userId) => { const logs = ledger.filter(l => l.userId === userId).slice(0, 50); alert(logs.map(l => `${new Date(l.timestamp).toLocaleString()} - ${l.type} ${l.amount} ${l.currency}`).join('\n') || 'Nenhum registro'); };
+  window.adminApproveWithdrawals = (userId) => { const pending = withdrawals.filter(w => w.userId === userId && w.status === 'requested'); if(pending.length && confirm(`Aprovar ${pending.length} saque(s)?`)) { pending.forEach(w => { updateWalletBalance(userId, 0, -w.amount); w.status = 'approved'; addLedgerEntry(userId, 'withdrawal_approved', w.amount, 'MAXT'); }); persist(); showToast(`${pending.length} saques aprovados`,'success'); renderWithdrawals(); renderUsersTable(); updateStats(); } closeModal(); };
+  window.adminUnlockBalance = (userId) => { const locked = wallets[userId]?.locked || 0; if(locked && confirm(`Liberar ${locked} MAXT?`)) { updateWalletBalance(userId, locked, -locked); addLedgerEntry(userId, 'admin_unlock', locked, 'MAXT'); showToast('Saldo liberado','success'); renderUsersTable(); updateStats(); } closeModal(); };
+  window.adminSuspendUser = (userId) => { if(confirm('Suspender usuário?')) { if(suspendedUsers.includes(userId)) suspendedUsers = suspendedUsers.filter(id=>id!==userId); else suspendedUsers.push(userId); persist(); renderUsersTable(); renderBannedSuspended(); showToast('Status alterado','success'); } closeModal(); };
+  window.adminBanUser = (userId) => { if(confirm('Banir usuário?')) { if(bannedUsers.includes(userId)) bannedUsers = bannedUsers.filter(id=>id!==userId); else bannedUsers.push(userId); persist(); renderUsersTable(); renderBannedSuspended(); showToast('Status alterado','success'); } closeModal(); };
+  window.adminAddBalance = (userId) => { let val = prompt('Valor em MAXT:'); if(val && !isNaN(val) && confirm(`Adicionar ${val} MAXT?`)) { updateWalletBalance(userId, parseFloat(val)); addLedgerEntry(userId, 'admin_addition', parseFloat(val), 'MAXT'); showToast('Adicionado','success'); renderUsersTable(); updateStats(); } closeModal(); };
+  window.adminRemoveBalance = (userId) => { let val = prompt('Valor em MAXT:'); if(val && !isNaN(val) && wallets[userId]?.available >= parseFloat(val) && confirm(`Remover ${val} MAXT?`)) { updateWalletBalance(userId, -parseFloat(val)); addLedgerEntry(userId, 'admin_removal', parseFloat(val), 'MAXT'); showToast('Removido','success'); renderUsersTable(); updateStats(); } else showToast('Saldo insuficiente','error'); closeModal(); };
+  window.adminLockBalance = (userId) => { let val = prompt('Valor em MAXT para bloquear:'); if(val && !isNaN(val) && wallets[userId]?.available >= parseFloat(val) && confirm(`Bloquear ${val} MAXT?`)) { updateWalletBalance(userId, -parseFloat(val), parseFloat(val)); addLedgerEntry(userId, 'admin_lock', parseFloat(val), 'MAXT'); showToast('Bloqueado','success'); renderUsersTable(); updateStats(); } closeModal(); };
+  window.adminApproveSingleWithdrawal = (id) => { const w = withdrawals.find(w=>w.id===id); if(w && confirm('Aprovar saque?')) { updateWalletBalance(w.userId, 0, -w.amount); w.status='approved'; addLedgerEntry(w.userId, 'withdrawal_approved', w.amount, 'MAXT'); persist(); renderWithdrawals(); renderUsersTable(); updateStats(); showToast('Saque aprovado','success'); } };
+  window.adminRejectSingleWithdrawal = (id) => { const w = withdrawals.find(w=>w.id===id); if(w && confirm('Rejeitar saque?')) { updateWalletBalance(w.userId, w.amount, -w.amount); w.status='rejected'; addLedgerEntry(w.userId, 'withdrawal_rejected', w.amount, 'MAXT'); persist(); renderWithdrawals(); renderUsersTable(); updateStats(); showToast('Saque rejeitado','error'); } };
+  
+  // FUNÇÃO REPLY CORRIGIDA - envia resposta como admin com isAdmin: true
+  window.replyToUser = (userId) => {
+    const msg = prompt('Digite sua resposta para o usuário:');
+    if (msg && msg.trim() !== '') {
+      const user = Object.values(users).find(u => u.id === userId);
+      if (!user) {
+        showToast('Usuário não encontrado', 'error');
+        return;
+      }
+      messages.push({
+        id: Date.now(),
+        userId: user.id,
+        userName: user.name,
+        userEmail: user.email,
+        message: msg,
+        timestamp: Date.now(),
+        isAdmin: true   // importante: marca como resposta do admin
+      });
+      persist();
+      renderMessages();   // atualiza tabela de mensagens do admin
+      showToast(`Resposta enviada para ${user.name}`, 'success');
+    }
+  };
+  
+  window.deleteSchedule = (id) => { schedules = schedules.filter(s => s.id !== id); persist(); renderSchedule(); };
+  window.openAddScheduleModal = () => document.getElementById('addScheduleModal').classList.add('active');
+  window.closeAddScheduleModal = () => document.getElementById('addScheduleModal').classList.remove('active');
+  window.addSchedule = () => { const userId = document.getElementById('scheduleUserId').value; const userEmail = document.getElementById('scheduleUserEmail').value; const date = document.getElementById('scheduleDate').value; if(!userId||!userEmail||!date) return showToast('Preencha todos os campos','error'); schedules.push({ id: Date.now(), userId, userName: users[userId]?.name || 'Usuário', userEmail, date: new Date(date).getTime() }); persist(); renderSchedule(); closeAddScheduleModal(); showToast('Lembrete adicionado','success'); };
+  
+  // ==================== EXPORTAÇÕES ====================
+  window.exportFullBackup = () => {
+    const fullData = { users, wallets, ledger, withdrawals, investments, messages, schedules, bannedUsers, suspendedUsers };
+    const blob = new Blob([JSON.stringify(fullData, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `maxt_backup_${new Date().toISOString().slice(0,19)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('Backup completo exportado', 'success');
+  };
+  
+  window.exportSelective = () => {
+    const type = document.getElementById('exportType').value;
+    const userId = document.getElementById('exportUserId').value.trim();
+    const startDate = document.getElementById('exportDateStart').value;
+    const endDate = document.getElementById('exportDateEnd').value;
+    let data = [];
+    let filename = `${type}_${new Date().toISOString().slice(0,19)}.json`;
+    const start = startDate ? new Date(startDate).getTime() : null;
+    const end = endDate ? new Date(endDate).getTime() + 86400000 : null;
+    
+    switch(type) {
+      case 'users':
+        data = Object.values(users).filter(u => !userId || u.id === userId);
+        break;
+      case 'deposits':
+        data = ledger.filter(l => (l.type === 'deposit' || l.type === 'conversion') && (!userId || l.userId === userId));
+        break;
+      case 'withdrawals':
+        data = withdrawals.filter(w => !userId || w.userId === userId);
+        break;
+      case 'transfers':
+        data = ledger.filter(l => (l.type === 'transfer_out' || l.type === 'transfer_in') && (!userId || l.userId === userId));
+        break;
+      case 'investments':
+        data = investments.filter(i => !userId || i.userId === userId);
+        break;
+      case 'ledger':
+        data = ledger.filter(l => !userId || l.userId === userId);
+        break;
+      case 'messages':
+        data = messages.filter(m => !userId || m.userId === userId);
+        break;
+    }
+    if ((start || end) && type !== 'users') {
+      data = data.filter(item => {
+        const ts = item.timestamp || item.createdAt || item.startDate;
+        if (!ts) return true;
+        if (start && ts < start) return false;
+        if (end && ts > end) return false;
+        return true;
+      });
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast(`Exportado ${data.length} registros de ${type}`, 'success');
+  };
+  
+  window.importBackup = () => document.getElementById('backupFile').click();
+  window.restoreBackup = (input) => {
+    if(input.files.length) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const restored = JSON.parse(e.target.result);
+          if (restored.users) Object.assign(users, restored.users);
+          if (restored.wallets) Object.assign(wallets, restored.wallets);
+          if (restored.ledger) ledger = restored.ledger;
+          if (restored.withdrawals) withdrawals = restored.withdrawals;
+          if (restored.investments) investments = restored.investments;
+          if (restored.messages) messages = restored.messages;
+          if (restored.schedules) schedules = restored.schedules;
+          if (restored.bannedUsers) bannedUsers = restored.bannedUsers;
+          if (restored.suspendedUsers) suspendedUsers = restored.suspendedUsers;
+          persist();
+          location.reload();
+        } catch(err) { showToast('Arquivo inválido', 'error'); }
+      };
+      reader.readAsText(input.files[0]);
+    }
+  };
+  window.clearAllData = () => { if(confirm('⚠️ Isso apagará TODOS os dados. Tem certeza?')) { localStorage.clear(); alert('Dados limpos. Recarregue a página.'); location.reload(); } };
+  window.toggleTheme = () => document.body.classList.toggle('light-theme');
+  
+  function openCreateUserModal() { document.getElementById('createUserModal').classList.add('active'); }
+  function closeCreateUserModal() { document.getElementById('createUserModal').classList.remove('active'); }
+  function createUser() {
+    const name = document.getElementById('newUserName').value;
+    const email = document.getElementById('newUserEmail').value;
+    const pass = document.getElementById('newUserPass').value;
+    if(!name||!email||!pass) return showToast('Preencha todos os campos','error');
+    if(users[email]) return showToast('Email já existe','error');
+    const generateUserId = () => { const now = new Date(); const y=String(now.getFullYear()).slice(-2), m=String(now.getMonth()+1).padStart(2,'0'), d=String(now.getDate()).padStart(2,'0'), h=String(now.getHours()).padStart(2,'0'), min=String(now.getMinutes()).padStart(2,'0'); let raw = y+m+d+min+h; raw = raw.padStart(10,'0').slice(0,10); return raw.split('').reverse().join(''); };
+    const newId = generateUserId();
+    users[email] = { id: newId, name, email, role: 'user', password: pass, ip: 'admin_criado' };
+    wallets[newId] = { available: 0, locked: 0 };
+    persist();
+    showToast(`Usuário ${name} criado com ID ${newId}`, 'success');
+    closeCreateUserModal();
+    renderUsersTable(); updateStats(); renderBannedSuspended();
+  }
+  function logout() { localStorage.removeItem('max_currentUser'); window.location.href = 'admin_login.html'; }
+
+  // ==================== NAVEGAÇÃO E MENU MOBILE ====================
+  function switchSection(sectionId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+    const targetSection = document.getElementById(`${sectionId}Section`);
+    if (targetSection) targetSection.classList.add('active-section');
+    document.getElementById('currentSectionTitle').innerText = document.querySelector(`.nav-item[data-section="${sectionId}"] span`)?.innerText || sectionId;
+    document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+    const activeNav = document.querySelector(`.nav-item[data-section="${sectionId}"]`);
+    if (activeNav) activeNav.classList.add('active');
+    
+    if (window.innerWidth < 992) {
+      document.getElementById('sidebar').classList.remove('open');
+    }
+    
+    if(sectionId === 'users') renderUsersTable();
+    if(sectionId === 'banned' || sectionId === 'suspended') renderBannedSuspended();
+    if(sectionId === 'deposits') renderDeposits();
+    if(sectionId === 'withdrawals') renderWithdrawals();
+    if(sectionId === 'transfers') renderTransfers();
+    if(sectionId === 'investments') renderInvestments();
+    if(sectionId === 'redeems') renderRedeems();
+    if(sectionId === 'ledger') renderLedger();
+    if(sectionId === 'messages') renderMessages();
+    if(sectionId === 'schedule') renderSchedule();
+    if(sectionId === 'dashboard') updateStats();
+  }
+  
+  document.querySelectorAll('.nav-item').forEach(nav => nav.addEventListener('click', () => switchSection(nav.dataset.section)));
+  
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  menuToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sidebar.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (window.innerWidth < 992 && sidebar.classList.contains('open') && !sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+      sidebar.classList.remove('open');
+    }
+  });
+  
+  document.getElementById('collapseBtn').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+  switchSection('dashboard');
+</script>
+</body>
+</html>

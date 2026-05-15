@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Admin Login | Personnalité Select</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(ellipse at 30% 40%, #0a0a0f, #030308);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+    .login-card {
+      background: rgba(15, 20, 30, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(202, 255, 0, 0.3);
+      border-radius: 32px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(202, 255, 0, 0.1) inset;
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .logo-symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      background: #0a0a0f;
+      border: 2px solid #caff00;
+      border-radius: 16px;
+      margin-bottom: 0.75rem;
+    }
+    .logo-symbol span {
+      font-size: 28px;
+      font-weight: bold;
+      color: #caff00;
+    }
+    .logo h2 {
+      color: white;
+      font-weight: 600;
+      font-size: 1.6rem;
+    }
+    .logo p {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.8rem;
+    }
+    .input-group {
+      margin-bottom: 1.2rem;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(10,10,15,0.7);
+      border: 1px solid rgba(202,255,0,0.3);
+      border-radius: 28px;
+      color: white;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .input-group input:focus {
+      border-color: #caff00;
+      box-shadow: 0 0 12px rgba(202,255,0,0.3);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(95deg, #caff00, #a0d000);
+      border: none;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0a0a0f;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(202,255,0,0.3);
+    }
+    .error-msg {
+      color: #ff2d78;
+      font-size: 0.7rem;
+      margin-top: 5px;
+      text-align: center;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.4);
+    }
+  </style>
+</head>
+<body>
+<div class="login-card">
+  <div class="logo">
+    <div class="logo-symbol"><span>$</span></div>
+    <h2>Administração</h2>
+    <p>Personnalité Select</p>
+  </div>
+  <form id="adminLoginForm">
+    <div class="input-group">
+      <input type="email" id="adminEmail" placeholder="E-mail administrativo" required>
+    </div>
+    <div class="input-group">
+      <input type="password" id="adminPassword" placeholder="Senha" required>
+    </div>
+    <button type="submit" class="btn-primary">Entrar</button>
+    <div id="loginError" class="error-msg" style="display: none;">Credenciais inválidas</div>
+  </form>
+  <div class="footer">
+    <a href="login.html" style="color: #caff00;">← Voltar para o login de usuários</a>
+  </div>
+</div>
+
+<script>
+  // Credencial fixa para o admin
+  const ADMIN_EMAIL = "admin@max.com";
+  const ADMIN_PASSWORD = "admin123";
+
+  const form = document.getElementById('adminLoginForm');
+  const errorDiv = document.getElementById('loginError');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('adminEmail').value.trim();
+    const password = document.getElementById('adminPassword').value;
+
+    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+      // Cria o objeto do admin no localStorage
+      const adminUser = {
+        id: 'admin_001',
+        name: 'Admin MAX',
+        email: ADMIN_EMAIL,
+        role: 'superadmin'
+      };
+      localStorage.setItem('max_currentUser', JSON.stringify(adminUser));
+      // Redireciona para o admin.html
+      window.location.href = 'admin.html';
+    } else {
+      errorDiv.style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>

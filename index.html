@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Personnalité Select | Investimentos Seletivos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --color-acid: #caff00;
+      --color-void: #0a0a0f;
+      --color-deep: #111118;
+      --color-surface: #1a1a28;
+      --color-panel: #22223a;
+      --color-purple: #7b4dff;
+      --color-pink: #ff2d78;
+      --color-teal: #00ffc2;
+      --color-white: #ffffff;
+      --color-muted: rgba(255, 255, 255, 0.45);
+      --color-border: rgba(255, 255, 255, 0.08);
+      --shadow-acid: 0 0 40px rgba(202, 255, 0, 0.25);
+      --shadow-purple: 0 0 40px rgba(123, 77, 255, 0.35);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.5);
+      --font-display: "Orbitron", monospace;
+      --font-body: "Exo 2", sans-serif;
+      --container-max: 1280px;
+      --container-pad: clamp(1rem, 5vw, 3rem);
+      --nav-height: 72px;
+      --radius-xl: 32px;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-pill: 9999px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-body);
+      background-color: var(--color-void);
+      color: var(--color-white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--color-purple); color: white; }
+    a { text-decoration: none; color: inherit; }
+    ul, ol { list-style: none; }
+    button { cursor: pointer; border: none; background: none; font: inherit; color: inherit; }
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--container-pad);
+    }
+    .skip-link {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 9999;
+      background: var(--color-acid);
+      color: black;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-md);
+      transform: translateY(-200%);
+      transition: transform 0.3s;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    /* NAVEGAÇÃO */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 400;
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      transition: background 0.3s, backdrop-filter 0.3s;
+    }
+    .nav--scrolled {
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 1px 0 var(--color-border);
+    }
+    .nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      width: 100%;
+    }
+    .nav__logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 0.05em;
+    }
+    .nav__logo-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--color-acid);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+    }
+    .nav__logo-mark svg { width: 18px; height: 18px; }
+    .nav__links { display: none; align-items: center; gap: 0.5rem; }
+    .nav__link {
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-pill);
+      color: var(--color-muted);
+      transition: 0.15s;
+    }
+    .nav__link:hover, .nav__link--active { color: white; background: rgba(255,255,255,0.06); }
+    .nav__cta { display: flex; gap: 0.75rem; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn--primary {
+      background: var(--color-acid);
+      color: black;
+    }
+    .btn--primary:hover { box-shadow: var(--shadow-acid); transform: translateY(-2px); }
+    .btn--ghost {
+      border: 1px solid var(--color-border);
+      background: transparent;
+    }
+    .btn--ghost:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+    .btn--lg { padding: 0.8rem 2rem; font-size: 1rem; }
+    .nav__burger {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 0.5rem;
+      border-radius: 8px;
+    }
+    .nav__burger span {
+      width: 22px;
+      height: 2px;
+      background: white;
+      transition: 0.2s;
+    }
+    .nav__burger.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav__burger.is-open span:nth-child(2) { opacity: 0; }
+    .nav__burger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .nav__mobile-menu {
+      position: fixed;
+      inset: var(--nav-height) 0 0 0;
+      background: rgba(10,10,15,0.97);
+      backdrop-filter: blur(20px);
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      z-index: 200;
+    }
+    .nav__mobile-menu.is-open { transform: translateX(0); }
+    .nav__mobile-link {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-muted);
+    }
+    /* HERO */
+    .hero {
+      min-height: 100svh;
+      padding-top: var(--nav-height);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero__bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 50% at 60% 40%, rgba(123,77,255,0.15) 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 80% at 10% 90%, rgba(202,255,0,0.08) 0%, transparent 50%);
+      z-index: -2;
+    }
+    .hero__grid {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+      z-index: -1;
+    }
+    .hero__inner {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4rem;
+      align-items: center;
+      padding-block: 4rem;
+    }
+    .hero__content { text-align: center; }
+    .hero__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 1rem;
+      border: 1px solid rgba(202,255,0,0.3);
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--color-acid);
+      background: rgba(202,255,0,0.06);
+      margin-bottom: 2rem;
+    }
+    .hero__badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-acid);
+      animation: pulse 2s infinite;
+    }
+    .hero__title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 1.5rem;
+    }
+    .hero__title-line--acid { color: var(--color-acid); }
+    .hero__title-line--muted {
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+    }
+    .hero__subtitle {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--color-muted);
+      max-width: 520px;
+      margin-inline: auto;
+      margin-bottom: 2rem;
+    }
+    .hero__actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    /* Mockup celular */
+    .hero__phones {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: clamp(-2rem, -1vw, 0px);
+      animation: fadeInUp 1s 0.4s both;
+    }
+    .phone {
+      width: clamp(150px, 25vw, 210px);
+      border-radius: 36px;
+      background: var(--color-deep);
+      border: 2px solid rgba(255,255,255,0.1);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.3s;
+    }
+    .phone:hover { transform: translateY(-8px); }
+    .phone--main {
+      transform: scale(1.05);
+      border-color: rgba(123,77,255,0.4);
+      box-shadow: var(--shadow-purple), var(--shadow-card);
+    }
+    .phone__screen {
+      aspect-ratio: 9/19;
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem;
+      background: var(--color-void);
+    }
+    .phone__notch {
+      height: 24px;
+      background: black;
+      border-radius: 0 0 14px 14px;
+      width: 40%;
+      margin: 0 auto;
+    }
+    .invest-card {
+      background: linear-gradient(135deg, #7b4dff, #caff00);
+      border-radius: 16px;
+      padding: 0.75rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .plan-mini-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: 0.4rem 0.6rem;
+      text-align: center;
+      flex: 1;
+    }
+    .plan-mini-card span:first-child {
+      font-size: 0.6rem;
+      color: var(--color-muted);
+      display: block;
+    }
+    .plan-mini-card span:last-child {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--color-acid);
+    }
+    /* Stats Bar (ticker) */
+    .stats-bar {
+      background: var(--color-surface);
+      border-block: 1px solid var(--color-border);
+      padding: 1rem 0;
+      overflow: hidden;
+    }
+    .stats-bar__track {
+      display: flex;
+      gap: 4rem;
+      animation: marquee 30s linear infinite;
+      width: max-content;
+    }
+    .stats-bar__item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+    }
+    .stats-bar__label { color: var(--color-muted); font-size: 0.75rem; }
+    .stats-bar__value { font-weight: 700; }
+    .stats-bar__change--up { color: var(--color-acid); }
+    .stats-bar__change--down { color: var(--color-pink); }
+    /* Seções */
+    .section {
+      padding-block: 5rem;
+    }
+    .section__header {
+      text-align: center;
+      max-width: 700px;
+      margin-inline: auto;
+      margin-bottom: 3rem;
+    }
+    .section__eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--color-acid);
+      font-family: var(--font-display);
+    }
+    .section__title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      margin-bottom: 1rem;
+    }
+    .section__desc {
+      color: var(--color-muted);
+      font-size: 1.125rem;
+    }
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .feature-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      transition: transform 0.3s;
+      text-align: center;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(123,77,255,0.4);
+    }
+    .feature-card__icon {
+      font-size: 2.2rem;
+      margin-bottom: 1.2rem;
+      color: var(--color-acid);
+    }
+    .feature-card__title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+    .feature-card__desc {
+      color: var(--color-muted);
+      font-size: 0.875rem;
+      line-height: 1.7;
+    }
+    .iframe-container {
+      width: 100%;
+      height: 320px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+    .iframe-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    /* Token MAXT card */
+    .token-card {
+      background: linear-gradient(135deg, #1e1e30, #111118);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .token-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .token-stat {
+      background: rgba(0,0,0,0.3);
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+    }
+    /* Planos */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .plan-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+      border: 1px solid var(--color-border);
+      transition: all 0.3s;
+    }
+    .plan-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--color-acid);
+    }
+    .plan-card__title {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--color-acid);
+    }
+    .plan-card__yield {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 1rem 0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    .stat-item {
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      text-align: center;
+    }
+    .stat-item__number {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--color-acid), var(--color-teal));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .cta-section {
+      padding-block: 5rem;
+      background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(123,77,255,0.2), transparent);
+      text-align: center;
+    }
+    .footer {
+      background: var(--color-deep);
+      border-top: 1px solid var(--color-border);
+      padding-block: 3rem;
+    }
+    .footer__inner {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .footer__brand p {
+      color: var(--color-muted);
+      font-size: 0.875rem;
+      margin-top: 1rem;
+    }
+    .footer__bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--color-border);
+      font-size: 0.75rem;
+      color: var(--color-muted);
+    }
+    .scroll-top {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--color-acid);
+      color: black;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transition: 0.2s;
+      pointer-events: none;
+      box-shadow: var(--shadow-card);
+    }
+    .scroll-top.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @media (min-width: 900px) {
+      .nav__links { display: flex; }
+      .nav__burger { display: none; }
+      .hero__inner { grid-template-columns: 1fr 1fr; text-align: left; }
+      .hero__content { text-align: left; }
+      .hero__subtitle { margin-inline: 0; }
+      .hero__actions { justify-content: flex-start; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+      .footer__inner { grid-template-columns: 2fr 1fr 1fr 1fr; }
+    }
+    @media (min-width: 1100px) {
+      .features-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      .stats-bar__track { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Pular para o conteúdo</a>
+  <nav class="nav" id="site-nav">
+    <div class="container">
+      <div class="nav__inner">
+        <a class="nav__logo" href="#hero">
+          <span class="nav__logo-mark">
+            <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="18" height="18" rx="4" fill="#0A0A0F" stroke="#CAFF00" stroke-width="1.5"/>
+              <text x="9" y="13" text-anchor="middle" fill="#CAFF00" font-family="Arial, sans-serif" font-size="13" font-weight="bold">$</text>
+            </svg>
+          </span>
+          PERSONNALITÉ SELECT
+        </a>
+        <ul class="nav__links">
+          <li><a class="nav__link" href="#features">Vantagens</a></li>
+          <li><a class="nav__link" href="#maxt">MAXT</a></li>
+          <li><a class="nav__link" href="#plans">Planos</a></li>
+          <li><a class="nav__link" href="#cta">Começar</a></li>
+        </ul>
+        <div class="nav__cta">
+          <button class="btn btn--primary btn--sm" id="launch-btn" onclick="window.location.href='login.html'">Plataforma</button>
+          <button class="nav__burger" id="nav-burger"><span></span><span></span><span></span></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div class="nav__mobile-menu" id="mobile-menu">
+    <a class="nav__mobile-link" href="#features">Vantagens</a>
+    <a class="nav__mobile-link" href="#maxt">MAXT</a>
+    <a class="nav__mobile-link" href="#plans">Planos</a>
+    <a class="nav__mobile-link" href="#cta">Começar</a>
+    <div class="nav__mobile-actions" style="margin-top: auto;"><button class="btn btn--primary btn--lg" onclick="window.location.href='login.html'">Acessar Plataforma →</button></div>
+  </div>
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero__bg"></div><div class="hero__grid"></div>
+      <div class="container">
+        <div class="hero__inner">
+          <div class="hero__content">
+            <div class="hero__badge"><span class="hero__badge-dot"></span> Investimento Seletivo</div>
+            <h1 class="hero__title"><span class="hero__title-line--acid">Personnalité Select.</span><br><span>exclusividade e</span><br><span class="hero__title-line--muted">alto rendimento.</span></h1>
+            <p class="hero__subtitle">Plataforma centralizada que converte USDT em MAXT (1:1) e oferece acesso a investimentos em Ouro, Diamantes e ativos premium com rentabilidade de até 25% em 90 dias.</p>
+            <div class="hero__actions"><button class="btn btn--primary btn--lg" onclick="window.location.href='login.html'">Abrir Conta →</button><button class="btn btn--ghost btn--lg" onclick="document.getElementById('plans').scrollIntoView({behavior:'smooth'})">Ver Planos</button></div>
+          </div>
+          <div class="hero__phones float-anim">
+            <div class="phone phone--main">
+              <div class="phone__notch"></div>
+              <div class="phone__screen">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span style="font-weight: bold;">Select</span><span style="opacity:0.6;">◎</span></div>
+                <div class="invest-card">
+                  <div style="font-size: 8px;">Saldo USDT</div>
+                  <div style="font-size: 18px; font-weight: 900;">$ 124,580.00</div>
+                  <div style="font-size: 7px;">Convertido para MAXT 1:1</div>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                  <div style="display: flex; justify-content: space-between; font-size: 8px;"><span>Plano Ouro</span><span style="color:#caff00;">+25% em 90d</span></div>
+                  <div style="background:#222; height:2px; margin-top: 4px;"><div style="width:70%; height:2px; background:#caff00;"></div></div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: auto;">
+                  <div class="plan-mini-card"><span>MAXT</span><span>$ 1.00</span></div>
+                  <div class="plan-mini-card"><span>OURO</span><span>25%</span></div>
+                  <div class="plan-mini-card"><span>DIAMANTE</span><span>10%</span></div>
+                  <div class="plan-mini-card"><span>PREMIUM</span><span>5%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TICKER DINÂMICO COM USDT E MAXT -->
+    <div class="stats-bar">
+      <div class="stats-bar__track" id="liveTicker">
+        <!-- preenchido por JS -->
+      </div>
+    </div>
+
+    <!-- FEATURES GRID -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section__header">
+          <span class="section__eyebrow">Diferenciais</span>
+          <h2 class="section__title">Por que investir com a Personnalité Select</h2>
+          <p class="section__desc">Segurança, lastro real e rentabilidade consistente para investidores selecionados.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card"><div class="feature-card__icon"><i class="fas fa-shield-alt"></i></div><h3 class="feature-card__title">Lastro Real</h3><p class="feature-card__desc">Seus ativos são lastreados em Ouro físico, Diamantes certificados e contratos de alto padrão.</p></div>
+          <div class="feature-card"><div class="feature-card__icon"><i class="fas fa-chart-line"></i></div><h3 class="feature-card__title">Rentabilidade Garantida</h3><p class="feature-card__desc">Planos com retorno de 5% a 25% em 90 dias, com contratos auditados.</p></div>
+          <div class="feature-card"><div class="feature-card__icon"><i class="fas fa-coins"></i></div><h3 class="feature-card__title">Conversão USDT → MAXT</h3><p class="feature-card__desc">Deposite USDT e receba MAXT na proporção 1:1, lastro digital com ativos reais.</p></div>
+          <div class="feature-card"><div class="feature-card__icon"><i class="fas fa-gem"></i></div><h3 class="feature-card__title">Atendimento Exclusivo</h3><p class="feature-card__desc">Time dedicado para investidores com patrimônio acima de 220.000 USDT.</p></div>
+          <div class="feature-card" style="grid-column: span 1;">
+            <div class="feature-card__icon"><i class="fas fa-chart-simple"></i></div>
+            <h3 class="feature-card__title">Preço do Ouro</h3>
+            <p class="feature-card__desc">Acompanhe a cotação do metal diretamente na plataforma.</p>
+            <div class="iframe-container">
+              <iframe src="https://goldbroker.com/widget/live/XAU?currency=USD&height=320" scrolling="no" frameborder="0" width="100%" height="320" style="border: 0; overflow: hidden;"></iframe>
+            </div>
+          </div>
+          <div class="feature-card"><div class="feature-card__icon"><i class="fas fa-lock"></i></div><h3 class="feature-card__title">Segurança Institucional</h3><p class="feature-card__desc">Custódia descentralizada e compliance com regulações internacionais.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO DO TOKEN MAXT (DADOS DINÂMICOS) -->
+    <section class="section section--alt" id="maxt">
+      <div class="container">
+        <div class="section__header">
+          <span class="section__eyebrow">Token nativo</span>
+          <h2 class="section__title">MAXT - Personnalité Credit Token</h2>
+          <p class="section__desc">Pareado 1:1 com USDT, utilizado para investimentos e resgates dentro do ecossistema.</p>
+        </div>
+        <div class="token-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <h3 style="font-family: var(--font-display);">MAXT / USDT</h3>
+            <span class="stats-bar__change--up" id="maxtChange">▲ +0.00%</span>
+          </div>
+          <div class="token-stats" id="maxtStats">
+            <!-- Preenchido dinamicamente -->
+          </div>
+          <p style="margin-top: 1rem; font-size: 0.8rem; color: var(--color-muted);">Depósitos em USDT são convertidos automaticamente para MAXT na proporção 1:1. Utilize MAXT para aderir aos planos de investimento e receber rendimentos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANOS -->
+    <section class="section" id="plans">
+      <div class="container">
+        <div class="section__header">
+          <span class="section__eyebrow">Escolha seu plano</span>
+          <h2 class="section__title">Investimentos de alto padrão</h2>
+          <p class="section__desc">Mínimo de 220.000 USDT (convertidos em MAXT). Rentabilidade bruta em 90 dias.</p>
+        </div>
+        <div class="plans-grid">
+          <div class="plan-card"><div class="plan-card__title">OURO</div><div class="plan-card__yield">25%</div><div class="plan-card__desc">Rentabilidade em 90 dias · Lastro em ouro físico</div></div>
+          <div class="plan-card"><div class="plan-card__title">DIAMANTE</div><div class="plan-card__yield">10%</div><div class="plan-card__desc">Retorno conservador com alta segurança</div></div>
+          <div class="plan-card"><div class="plan-card__title">ALTO PADRÃO</div><div class="plan-card__yield">5%</div><div class="plan-card__desc">Ideal para preservação de capital</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NÚMEROS -->
+    <section class="section section--alt">
+      <div class="container">
+        <div class="section__header"><span class="section__eyebrow">Credibilidade</span><h2 class="section__title">Números que comprovam</h2></div>
+        <div class="stats-grid">
+          <div class="stat-item"><div class="stat-item__number">$147M</div><div class="stat-item__label">Patrimônio sob gestão</div></div>
+          <div class="stat-item"><div class="stat-item__number">2.300+</div><div class="stat-item__label">Investidores ativos</div></div>
+          <div class="stat-item"><div class="stat-item__number">98%</div><div class="stat-item__label">Satisfação dos clientes</div></div>
+          <div class="stat-item"><div class="stat-item__number">0</div><div class="stat-item__label">Perdas registradas</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="cta">
+      <div class="container">
+        <h2 style="font-family: var(--font-display); font-size: clamp(1.8rem,5vw,3rem);">Pronto para elevar seu patrimônio?</h2>
+        <p style="color: var(--color-muted); margin: 1rem auto 2rem; max-width: 600px;">Acesso exclusivo para investidores qualificados. Abra sua conta e comece a investir em ativos reais com rentabilidade diferenciada.</p>
+        <button class="btn btn--primary btn--lg" onclick="window.location.href='login.html'">Criar Conta →</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__inner">
+        <div class="footer__brand"><a class="nav__logo" href="#hero"><span class="nav__logo-mark"><svg viewBox="0 0 18 18"><path d="M9 2L16 6V12L9 16L2 12V6L9 2Z" fill="#0A0A0F" stroke="#CAFF00" stroke-width="1"/><path d="M9 5L13 7.5V12.5L9 15L5 12.5V7.5L9 5Z" fill="#CAFF00"/></svg></span>PERSONNALITÉ SELECT</a><p>Investimentos seletivos com lastro em ativos reais.<br>Rentabilidade consistente e segurança patrimonial.</p></div>
+        <div><div class="footer__links-title" style="font-family: var(--font-display);">Produtos</div><ul><li><a class="footer__link" href="#plans">Plano Ouro</a></li><li><a class="footer__link" href="#plans">Plano Diamante</a></li><li><a class="footer__link" href="#plans">Plano Alto Padrão</a></li></ul></div>
+        <div><div class="footer__links-title">Empresa</div><ul><li><a class="footer__link" href="#">Sobre</a></li><li><a class="footer__link" href="#">Segurança</a></li><li><a class="footer__link" href="#">Contato</a></li></ul></div>
+        <div><div class="footer__links-title">Legal</div><ul><li><a class="footer__link" href="#">Termos</a></li><li><a class="footer__link" href="#">Privacidade</a></li><li><a class="footer__link" href="#">Compliance</a></li></ul></div>
+      </div>
+      <div class="footer__bottom"><span>© 2025 Personnalité Select. Todos os direitos reservados.</span><span>MAXT pareado 1:1 com USDT</span></div>
+    </div>
+  </footer>
+  <button class="scroll-top" id="scroll-top-btn"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 14V4M4 9L9 4L14 9" stroke="currentColor" stroke-width="1.8"/></svg></button>
+
+  <script>
+    // === MODELO DE PREÇO DO TOKEN MAXT (SIMULAÇÃO REALISTA) ===
+    let maxtPrice = 0.9980;
+    let maxtChange24h = 0.18;
+    let maxtHigh24h = 0.9990;
+    let maxtLow24h = 0.9362;
+    let maxtVolume = 5.4;
+    let maxtMarketCap = 999.1;
+    let maxtSupply = 1000000000;
+
+    // Atualização periódica (random walk) igual à página pós-login
+    function updateMAXTPrice() {
+      const drift = (Math.random() - 0.49) * 0.0006;
+      let newPrice = maxtPrice + drift;
+      newPrice = Math.min(1.05, Math.max(0.92, newPrice));
+      maxtPrice = newPrice;
+      maxtChange24h = ((maxtPrice - 0.9980) / 0.9980) * 100;
+      if (maxtPrice > maxtHigh24h) maxtHigh24h = maxtPrice;
+      if (maxtPrice < maxtLow24h) maxtLow24h = maxtPrice;
+      maxtMarketCap = (maxtSupply * maxtPrice) / 1_000_000; // em milhões
+      maxtVolume = Math.max(3.8, maxtVolume + (Math.random() - 0.5) * 0.2);
+      updateAllTickers();
+    }
+
+    // === API USDT (CoinGecko) ===
+    async function fetchUSDTPrice() {
+      try {
+        const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=usd,brl');
+        const data = await res.json();
+        return { usd: data.tether?.usd || 1.00, brl: data.tether?.brl || 5.45 };
+      } catch {
+        return { usd: 1.00, brl: 5.45 };
+      }
+    }
+
+    // Atualiza barra de rolagem e os cards do token MAXT
+    async function updateAllTickers() {
+      const usdt = await fetchUSDTPrice();
+      const changeSymbol = maxtChange24h >= 0 ? '▲' : '▼';
+      const changeClass = maxtChange24h >= 0 ? 'stats-bar__change--up' : 'stats-bar__change--down';
+      // Itens da barra (loop infinito)
+      const tickerItems = [
+        { label: 'USDT / USD', value: `$${usdt.usd.toFixed(4)}`, change: `▲ 0.01%` },
+        { label: 'USDT / BRL', value: `R$ ${usdt.brl.toFixed(2)}`, change: `▲ 0.05%` },
+        { label: 'MAXT / USDT', value: `$${maxtPrice.toFixed(4)}`, change: `${changeSymbol} ${Math.abs(maxtChange24h).toFixed(2)}%` },
+        { label: '24h High MAXT', value: `$${maxtHigh24h.toFixed(4)}`, change: '' },
+        { label: '24h Low MAXT', value: `$${maxtLow24h.toFixed(4)}`, change: '' },
+        { label: 'Volume MAXT', value: `$${maxtVolume.toFixed(1)}M`, change: '' },
+        { label: 'Mkt Cap MAXT', value: `$${maxtMarketCap.toFixed(1)}M`, change: '' }
+      ];
+      // Duplicar para efeito contínuo
+      const tickerHTML = [...tickerItems, ...tickerItems].map(item => `
+        <div class="stats-bar__item">
+          <span class="stats-bar__label">${item.label}</span>
+          <span class="stats-bar__value">${item.value}</span>
+          ${item.change ? `<span class="${changeClass}">${item.change}</span>` : ''}
+        </div>
+        <div class="stats-bar__dot"></div>
+      `).join('');
+      document.getElementById('liveTicker').innerHTML = tickerHTML;
+
+      // Atualizar cards estáticos da seção MAXT
+      const statsContainer = document.getElementById('maxtStats');
+      if (statsContainer) {
+        statsContainer.innerHTML = `
+          <div class="token-stat"><div class="stat__label" style="font-size:0.7rem;">Preço</div><div style="font-size:1.2rem; font-weight:bold;">$${maxtPrice.toFixed(4)}</div></div>
+          <div class="token-stat"><div class="stat__label">24h High</div><div>$${maxtHigh24h.toFixed(4)}</div></div>
+          <div class="token-stat"><div class="stat__label">24h Low</div><div>$${maxtLow24h.toFixed(4)}</div></div>
+          <div class="token-stat"><div class="stat__label">Volume (24h)</div><div>$${maxtVolume.toFixed(1)}M</div></div>
+          <div class="token-stat"><div class="stat__label">Market Cap</div><div>$${maxtMarketCap.toFixed(1)}M</div></div>
+          <div class="token-stat"><div class="stat__label">Supply</div><div>1.000.000.000 MAXT</div></div>
+        `;
+      }
+      const changeSpan = document.getElementById('maxtChange');
+      if (changeSpan) {
+        changeSpan.innerHTML = `${changeSymbol} ${Math.abs(maxtChange24h).toFixed(2)}%`;
+        changeSpan.className = maxtChange24h >= 0 ? 'stats-bar__change--up' : 'stats-bar__change--down';
+      }
+    }
+
+    // Inicialização e intervalos
+    updateAllTickers();
+    setInterval(() => {
+      updateMAXTPrice();
+    }, 2800);
+    setInterval(() => {
+      updateAllTickers();
+    }, 3000);
+
+    // NAVEGAÇÃO E MENU MOBILE
+    (function() {
+      const nav = document.getElementById("site-nav");
+      const burger = document.getElementById("nav-burger");
+      const mobileMenu = document.getElementById("mobile-menu");
+      const scrollBtn = document.getElementById("scroll-top-btn");
+      window.addEventListener("scroll", () => {
+        nav.classList.toggle("nav--scrolled", window.scrollY > 20);
+        scrollBtn.classList.toggle("is-visible", window.scrollY > 400);
+      });
+      burger.addEventListener("click", () => {
+        burger.classList.toggle("is-open");
+        mobileMenu.classList.toggle("is-open");
+        document.body.style.overflow = mobileMenu.classList.contains("is-open") ? "hidden" : "";
+      });
+      document.querySelectorAll(".nav__mobile-link").forEach(link => {
+        link.addEventListener("click", () => {
+          burger.classList.remove("is-open");
+          mobileMenu.classList.remove("is-open");
+          document.body.style.overflow = "";
+        });
+      });
+      scrollBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      const sections = document.querySelectorAll("section[id]");
+      const navLinks = document.querySelectorAll(".nav__link");
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if(entry.isIntersecting) {
+            const id = entry.target.id;
+            navLinks.forEach(link => {
+              link.classList.toggle("nav__link--active", link.getAttribute("href") === `#${id}`);
+            });
+          }
+        });
+      }, { rootMargin: "-72px 0px -60% 0px", threshold: 0 });
+      sections.forEach(s => observer.observe(s));
+    })();
+  </script>
+</body>
+</html>

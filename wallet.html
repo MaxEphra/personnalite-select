@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Personnalité Select | Wallet MAXT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --bg: #06070a;
+      --surface: #0d0f14;
+      --surface-2: #14161e;
+      --surface-3: #1c1f2a;
+      --border: #1a1d28;
+      --text: #d8dae2;
+      --text-muted: #505672;
+      --green: #00ff88;
+      --red: #ff2a4a;
+      --acid: #caff00;
+      --acid-dim: rgba(202, 255, 0, 0.1);
+      --acid-border: rgba(202, 255, 0, 0.28);
+      --pink: #ff2d78;
+      --teal: #00ffc2;
+      --accent: #7c4dff;
+      --yellow: #ffab00;
+      --panel: #1e1e30;
+      --b0: rgba(255,255,255,0.06);
+      --b1: rgba(255,255,255,0.13);
+      --b2: rgba(255,255,255,0.4);
+      --mid: #d4d4e8;
+      --f-d: "Orbitron", monospace;
+      --f-m: "Share Tech Mono", monospace;
+      --f-b: "Exo 2", sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: var(--f-b); min-height: 100vh; padding-bottom: 80px; }
+    .scanlines, .vignette { position: fixed; inset: 0; pointer-events: none; z-index: 9998; }
+    .scanlines { background: repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 3px); }
+    .vignette { background: radial-gradient(ellipse 70% 60% at 50% 50%, transparent 0%, transparent 60%, rgba(0,0,0,0.35) 100%); z-index: 9999; }
+    .app { max-width: 1280px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+    .glass-card { background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 24px; }
+    .widget { width: 100%; background: var(--surface); border: 1px solid var(--b1); border-radius: 28px; padding: 24px; margin-bottom: 32px; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .hdr__left { display: flex; align-items: center; gap: 14px; }
+    .token-icon { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 900; background: linear-gradient(135deg, #7c4dff, #00e5ff); color: white; }
+    .hdr__sym { font-family: var(--f-d); font-size: 1.6rem; font-weight: 900; }
+    .price { font-family: var(--f-d); font-size: 2rem; font-weight: 900; line-height: 1; }
+    .delta { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 40px; font-family: var(--f-m); font-size: 0.8125rem; font-weight: 700; }
+    .delta.up { background: var(--acid-dim); color: var(--acid); border: 1px solid var(--acid-border); }
+    .delta.down { background: rgba(255,45,120,0.1); color: var(--pink); border: 1px solid rgba(255,45,120,0.28); }
+    .tf-row { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tf { padding: 5px 14px; border-radius: 40px; border: 1px solid transparent; font-family: var(--f-m); font-size: 0.7rem; font-weight: 700; cursor: pointer; color: var(--mid); background: transparent; transition: all 140ms; }
+    .tf.active { color: var(--acid); background: var(--acid-dim); border-color: var(--acid-border); }
+    .chart-wrap { height: 260px; position: relative; cursor: crosshair; margin-bottom: 20px; border-radius: 12px; background: #0a0c12; }
+    #chartSvg { width: 100%; height: 100%; }
+    .crosshair-line, .crosshair-dot, .tooltip { position: absolute; pointer-events: none; opacity: 0; }
+    .crosshair-line { top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.35); }
+    .crosshair-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--acid); border: 2px solid var(--bg); transform: translate(-50%, -50%); box-shadow: 0 0 12px rgba(202,255,0,0.7); }
+    .tooltip { background: var(--panel); border: 1px solid var(--b2); border-radius: 12px; padding: 8px 14px; white-space: nowrap; z-index: 10; font-family: var(--f-m); }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; padding-top: 16px; border-top: 1px solid var(--b0); }
+    .stat__label { font-family: var(--f-m); font-size: 0.7rem; color: var(--mid); text-transform: uppercase; letter-spacing: 0.1em; }
+    .stat__val { font-family: var(--f-m); font-size: 0.85rem; font-weight: 700; color: var(--mid); }
+    .stat__val.up { color: var(--acid); }
+    .stat__val.down { color: var(--pink); }
+    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px rgba(0,255,194,0.7); animation: pulse-d 1.8s ease-in-out infinite; margin-right: 6px; vertical-align: middle; }
+    @keyframes pulse-d { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .user-info-row { background: var(--surface-2); border-radius: 20px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .info-group { display: flex; align-items: baseline; gap: 8px; font-family: var(--f-m); font-size: 0.85rem; }
+    .info-label { color: var(--text-muted); font-size: 0.7rem; letter-spacing: 1px; }
+    .info-value { color: var(--acid); font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .copy-id { cursor: pointer; color: var(--mid); transition: 0.2s; font-size: 0.7rem; }
+    .copy-id:hover { color: var(--acid); }
+    .btn-logout { background: transparent; border: 1px solid var(--b2); padding: 6px 14px; border-radius: 40px; color: white; font-size: 0.75rem; cursor: pointer; transition: 0.2s; }
+    .btn-logout:hover { background: rgba(255,45,120,0.2); border-color: var(--pink); color: var(--pink); }
+    .ledger-table { width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 11px; border-collapse: collapse; }
+    .ledger-table th, .ledger-table td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--border); }
+    .text-red { color: var(--red); }
+    .text-yellow { color: var(--yellow); }
+    .text-green { color: var(--green); }
+    .requests-card, .investments-card { background: var(--surface-3); border-radius: 20px; padding: 16px; margin-bottom: 20px; border: 1px solid var(--border); }
+    .card-title { font-family: var(--f-d); font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; color: var(--acid); letter-spacing: 0.05em; }
+    .request-item, .investment-item { background: var(--surface-2); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-left: 3px solid; }
+    .request-item.pending { border-left-color: var(--yellow); }
+    .request-item.approved { border-left-color: var(--green); }
+    .request-item.rejected { border-left-color: var(--red); }
+    .investment-item.active { border-left-color: var(--acid); }
+    .request-status { font-weight: bold; text-transform: uppercase; font-size: 0.65rem; padding: 2px 8px; border-radius: 20px; }
+    .request-status.pending { background: rgba(255,171,0,0.2); color: var(--yellow); }
+    .request-status.approved { background: rgba(0,255,136,0.2); color: var(--green); }
+    .request-status.rejected { background: rgba(255,42,74,0.2); color: var(--red); }
+    .btn-small { background: #2a2e3f; border: none; padding: 4px 10px; border-radius: 30px; font-size: 0.65rem; cursor: pointer; transition: 0.2s; color: var(--mid); }
+    .btn-small:hover { background: var(--acid); color: #000; }
+    .bottom-menu { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface-2); backdrop-filter: blur(20px); border-top: 1px solid #282c3a; display: flex; justify-content: space-around; padding: 10px 20px; z-index: 100; }
+    .menu-btn { background: transparent; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; font-family: var(--f-m); cursor: pointer; transition: 0.2s; padding: 6px 12px; border-radius: 30px; }
+    .menu-btn i { font-size: 1.3rem; }
+    .menu-btn:hover { color: var(--acid); background: var(--acid-dim); }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 2000; visibility: hidden; opacity: 0; transition: 0.25s ease; }
+    .modal-overlay.active { visibility: visible; opacity: 1; }
+    .modal {
+      background: linear-gradient(145deg, #121624, #0a0c12);
+      border: 1px solid rgba(124,77,255,0.3);
+      border-radius: 40px;
+      width: 90%;
+      max-width: 620px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px 24px;
+      box-shadow: 0 25px 45px rgba(0,0,0,0.6), 0 0 0 1px rgba(124,77,255,0.2) inset;
+      font-family: var(--f-m);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; font-size: 1.4rem; font-weight: 700; color: #fff; border-bottom: 1px solid rgba(124,77,255,0.4); padding-bottom: 14px; }
+    .modal-header i { cursor: pointer; font-size: 1.2rem; transition: 0.2s; color: var(--mid); }
+    .modal-header i:hover { color: var(--red); }
+    .modal input, .modal select { width: 100%; background: #0f1119; border: 1px solid #2a2e3f; border-radius: 28px; padding: 14px 18px; color: white; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; margin-bottom: 18px; outline: none; transition: 0.2s; }
+    .modal input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,77,255,0.2); }
+    .modal .btn { width: 100%; padding: 14px; border-radius: 40px; font-weight: bold; background: linear-gradient(95deg, #7c4dff, #b47cff); border: none; color: white; cursor: pointer; transition: 0.2s; font-family: var(--f-m); font-size: 0.9rem; }
+    .modal .btn:hover { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 10px 25px rgba(124,77,255,0.4); }
+    .hash-text { background: #0a0c12; padding: 12px; border-radius: 20px; font-size: 12px; word-break: break-all; border: 1px dashed var(--acid-border); margin: 15px 0; font-family: monospace; }
+    .qrcode { display: flex; justify-content: center; margin: 15px 0; background: white; padding: 12px; border-radius: 24px; }
+    .invest-option { background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px; padding: 16px 20px; margin-bottom: 14px; cursor: pointer; transition: all 0.2s ease; }
+    .invest-option:hover { border-color: var(--acid); background: rgba(202, 255, 0, 0.05); transform: translateY(-1px); }
+    .invest-option.selected { border-color: var(--acid); background: linear-gradient(135deg, rgba(202, 255, 0, 0.1), rgba(123, 77, 255, 0.1)); box-shadow: 0 0 0 1px var(--acid), 0 4px 12px rgba(0,0,0,0.2); }
+    .invest-option .title { font-family: var(--f-d); font-size: 1rem; font-weight: 700; color: var(--acid); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .invest-option .title i { font-size: 1.1rem; }
+    .invest-option .desc { font-size: 0.75rem; color: var(--mid); margin-left: 24px; }
+    .summary-card { background: var(--surface-3); border-radius: 20px; padding: 18px; margin-top: 20px; margin-bottom: 20px; border: 1px solid var(--border); font-size: 0.8rem; word-break: break-word; overflow-x: auto; }
+    .toast { position: fixed; bottom: 80px; right: 24px; z-index: 10001; background: var(--surface-2); border-left: 4px solid var(--green); padding: 12px 20px; border-radius: 16px; font-family: monospace; font-size: 13px; backdrop-filter: blur(8px); }
+    @media (max-width: 768px) { .stats { grid-template-columns: repeat(2, 1fr); } .user-info-row { flex-direction: column; align-items: stretch; } }
+  </style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<div class="app">
+  <div id="balanceHeader">
+    <div class="text-xs text-muted">Saldo Disponível (MAXT)</div>
+    <div class="text-3xl font-mono font-bold text-green" id="availableBalanceMain">0.00 MAXT</div>
+  </div>
+  <div id="userInfoBar" class="user-info-row"></div>
+  <div id="mainArea"></div>
+</div>
+<div id="bottomMenu" class="bottom-menu">
+  <button class="menu-btn" data-modal="depositModal"><i class="fas fa-arrow-down"></i><span>Depósito</span></button>
+  <button class="menu-btn" data-modal="withdrawModal"><i class="fas fa-arrow-up"></i><span>Saques</span></button>
+  <button class="menu-btn" data-modal="transferModal"><i class="fas fa-exchange-alt"></i><span>Transferir</span></button>
+  <button class="menu-btn" data-modal="investModal1"><i class="fas fa-chart-line"></i><span>Investir</span></button>
+  <button class="menu-btn" data-modal="chatModal"><i class="fas fa-comment-dots"></i><span>Suporte</span></button>
+</div>
+
+<!-- MODAIS EXISTENTES -->
+<div id="depositModal" class="modal-overlay"><div class="modal"><div class="modal-header"><span>Depósito USDT → MAXT</span><i class="fas fa-times" onclick="closeAllModals()"></i></div><div><input type="number" id="depositUsdtValue" placeholder="Valor em USDT"><button class="btn" onclick="generateDepositQR()">Gerar QR Code</button><div id="depositQrArea" class="mt-3"></div></div></div></div>
+<div id="withdrawModal" class="modal-overlay"><div class="modal"><div class="modal-header"><span>Saque MAXT → USDT</span><i class="fas fa-times" onclick="closeAllModals()"></i></div><div><input type="number" id="withdrawAmountMax" placeholder="Quantia MAXT"><input type="text" id="withdrawUsdtAddress" placeholder="Endereço USDT (TRC20)"><button class="btn" onclick="requestWithdrawWithQR()">Solicitar Saque</button><div id="withdrawQrArea" class="mt-3"></div></div></div></div>
+<div id="transferModal" class="modal-overlay"><div class="modal"><div class="modal-header"><span>Transferir MAXT</span><i class="fas fa-times" onclick="closeAllModals()"></i></div><div><input type="text" id="transferUserId" placeholder="ID do destinatário (10 dígitos)"><input type="number" id="transferAmount" placeholder="Quantidade MAXT"><button class="btn" onclick="transferMAX()">Transferir</button></div></div></div>
+
+<!-- MODAL DE INVESTIMENTO (dois passos) -->
+<div id="investModal1" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><span><i class="fas fa-chart-line"></i> Escolha seu plano</span><i class="fas fa-times" onclick="closeAllModals()"></i></div>
+    <div>
+      <div class="invest-option" data-plan="ouro" data-yield="25" onclick="selectPlan('ouro', 25)"><div class="title"><i class="fas fa-crown"></i> Ouro</div><div class="desc">Rendimento de 25% em 90 dias · Bloqueio total do capital</div></div>
+      <div class="invest-option" data-plan="diamante" data-yield="10" onclick="selectPlan('diamante', 10)"><div class="title"><i class="fas fa-gem"></i> Diamante</div><div class="desc">Rendimento de 10% em 90 dias · Alta segurança</div></div>
+      <div class="invest-option" data-plan="alto_padrao" data-yield="5" onclick="selectPlan('alto_padrao', 5)"><div class="title"><i class="fas fa-star"></i> Alto Padrão</div><div class="desc">Rendimento de 5% em 90 dias · Preservação de capital</div></div>
+    </div>
+  </div>
+</div>
+<div id="investModal2" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><span><i class="fas fa-check-circle"></i> Confirmar investimento</span><i class="fas fa-times" onclick="closeAllModals()"></i></div>
+    <div>
+      <div class="info-group" style="justify-content: space-between; margin-bottom: 16px;"><span>Plano selecionado:</span><span id="selectedPlanName" style="color: var(--acid); font-weight: bold;"></span></div>
+      <div class="info-group" style="justify-content: space-between; margin-bottom: 16px;"><span>Rentabilidade:</span><span id="selectedYieldDisplay" style="color: var(--acid); font-weight: bold;"></span></div>
+      <input type="number" id="investAmountMax2" placeholder="Valor em MAXT (mínimo 220.000)" step="1000">
+      <div id="investSummary2" class="summary-card" style="display: none;"></div>
+      <button id="confirmInvestBtn2" class="btn" style="display: none;" onclick="confirmFinalInvestment()">Confirmar investimento</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE CHAT SUPORTE -->
+<div id="chatModal" class="modal-overlay">
+  <div class="modal" style="max-width: 500px;">
+    <div class="modal-header"><span><i class="fas fa-headset"></i> Suporte MAX</span><i class="fas fa-times" onclick="closeAllModals()"></i></div>
+    <div id="chatMessagesArea" style="max-height: 300px; overflow-y: auto; padding: 8px; background: var(--surface-3); border-radius: 16px; margin-bottom: 16px;"></div>
+    <div style="display: flex; gap: 8px;">
+      <input type="text" id="chatMessageInput" placeholder="Digite sua mensagem..." style="flex:1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 40px; padding: 10px 16px; color: white;">
+      <button class="btn" style="width: auto; padding: 0 20px;" onclick="sendSupportMessage()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==================== VERIFICAÇÃO DE ACESSO ====================
+  let currentUser = JSON.parse(localStorage.getItem('max_currentUser')) || null;
+  if (!currentUser || currentUser.role !== 'user') window.location.href = 'login.html';
+
+  let users = JSON.parse(localStorage.getItem('max_users')) || {};
+  let wallets = JSON.parse(localStorage.getItem('max_wallets')) || {};
+  let ledger = JSON.parse(localStorage.getItem('max_ledger')) || [];
+  let withdrawals = JSON.parse(localStorage.getItem('max_withdrawals')) || [];
+  let investments = JSON.parse(localStorage.getItem('max_investments')) || [];
+  let bannedUsers = JSON.parse(localStorage.getItem('max_banned')) || [];
+  let suspendedUsers = JSON.parse(localStorage.getItem('max_suspended')) || [];
+  let messages = JSON.parse(localStorage.getItem('max_messages')) || [];  // Array de mensagens
+
+  function generateUserId() {
+    const now = new Date();
+    const year = String(now.getFullYear()).slice(-2);
+    const month = String(now.getMonth() + 1).padStart(2,'0');
+    const day = String(now.getDate()).padStart(2,'0');
+    const hour = String(now.getHours()).padStart(2,'0');
+    const minute = String(now.getMinutes()).padStart(2,'0');
+    let raw = year + month + day + minute + hour;
+    raw = raw.padStart(10, '0').slice(0,10);
+    return raw.split('').reverse().join('');
+  }
+
+  if (!users['admin@max.com']) {
+    const adminId = generateUserId();
+    users['admin@max.com'] = { id: adminId, name: 'Admin MAX', email: 'admin@max.com', role: 'superadmin', ip: '127.0.0.1', password: 'admin123' };
+    wallets[adminId] = { available: 5000, locked: 0 };
+    persist();
+  }
+
+  let maxToken = { price: 1.00, change24h: 0.02, marketCap: 1000000000, volume24h: 5400000, high24h: 1.02, low24h: 0.99, supply: 1000000000 };
+
+  function persist() {
+    localStorage.setItem('max_users', JSON.stringify(users));
+    localStorage.setItem('max_wallets', JSON.stringify(wallets));
+    localStorage.setItem('max_ledger', JSON.stringify(ledger));
+    localStorage.setItem('max_withdrawals', JSON.stringify(withdrawals));
+    localStorage.setItem('max_currentUser', JSON.stringify(currentUser));
+    localStorage.setItem('max_investments', JSON.stringify(investments));
+    localStorage.setItem('max_banned', JSON.stringify(bannedUsers));
+    localStorage.setItem('max_suspended', JSON.stringify(suspendedUsers));
+    localStorage.setItem('max_messages', JSON.stringify(messages));
+  }
+
+  function showToast(msg, type = 'info') {
+    let container = document.getElementById('toastContainer');
+    if (!container) { container = document.createElement('div'); container.id = 'toastContainer'; document.body.appendChild(container); }
+    const toast = document.createElement('div');
+    toast.className = `toast ${type === 'error' ? 'border-red' : 'border-green'}`;
+    toast.style.borderLeftColor = type === 'error' ? '#ff2a4a' : '#00ff88';
+    toast.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-triangle' : 'fa-check-circle'} mr-2"></i> ${msg}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+
+  function addLedgerEntry(userId, type, amount, currency, metadata = {}) {
+    ledger.unshift({ userId, type, amount, currency, metadata, timestamp: Date.now() });
+    if(ledger.length > 300) ledger.pop();
+    persist();
+  }
+
+  function updateWalletBalance(userId, deltaAvailable, deltaLocked = 0) {
+    if (!wallets[userId]) return;
+    wallets[userId].available = Math.max(0, wallets[userId].available + deltaAvailable);
+    wallets[userId].locked = Math.max(0, wallets[userId].locked + deltaLocked);
+    persist();
+  }
+
+  // ==================== CHAT SUPORTE ====================
+  function renderChatMessages() {
+    const container = document.getElementById('chatMessagesArea');
+    if (!container) return;
+    const userMessages = messages.filter(m => m.userId === currentUser.id).sort((a,b) => a.timestamp - b.timestamp);
+    container.innerHTML = userMessages.map(m => `
+      <div style="margin-bottom: 12px; text-align: ${m.isAdmin ? 'left' : 'right'};">
+        <div style="display: inline-block; max-width: 80%; background: ${m.isAdmin ? 'var(--accent-dim)' : 'var(--surface-2)'}; padding: 8px 12px; border-radius: 18px; border: 1px solid ${m.isAdmin ? 'var(--accent)' : 'var(--border)'}">
+          <div style="font-size: 0.7rem; color: var(--acid); margin-bottom: 2px;">${m.isAdmin ? 'Admin' : 'Você'}</div>
+          <div style="font-size: 0.85rem;">${escapeHtml(m.message)}</div>
+          <div style="font-size: 0.6rem; color: var(--text-muted); text-align: right;">${new Date(m.timestamp).toLocaleTimeString()}</div>
+        </div>
+      </div>
+    `).join('');
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function sendSupportMessage() {
+    const input = document.getElementById('chatMessageInput');
+    const text = input.value.trim();
+    if (!text) return;
+    messages.push({
+      id: Date.now(),
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userEmail: currentUser.email,
+      message: text,
+      timestamp: Date.now(),
+      isAdmin: false
+    });
+    persist();
+    input.value = '';
+    renderChatMessages();
+    showToast('Mensagem enviada para o suporte', 'success');
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  // Escuta mensagens do admin em tempo real (storage event)
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'max_messages') {
+      messages = JSON.parse(e.newValue) || [];
+      if (currentUser) renderChatMessages();
+    }
+  });
+
+  // ==================== GRÁFICO ====================
+  const TFS = ["1H", "4H", "1D", "1W", "1M"];
+  let activeTf = "1D";
+  let livePoints = {};
+  function generateHistoricalPrices(currentPrice, tf, pointsCount = 80) {
+    const seed = 42 + TFS.indexOf(tf) * 100;
+    let rng = (function(s) { return () => { s = (s * 1664525 + 1013904223) & 0xffffffff; return (s >>> 0) / 0xffffffff; }; })(seed);
+    let volatility = tf === "1H" ? 0.005 : tf === "4H" ? 0.008 : tf === "1D" ? 0.012 : tf === "1W" ? 0.018 : 0.025;
+    let pts = [];
+    let v = currentPrice * (1 - volatility * (0.5 + rng() * 0.5));
+    let drift = (maxToken.change24h / 100) / pointsCount;
+    for (let i = 0; i < pointsCount - 1; i++) { v += v * drift + v * (rng() - 0.5) * volatility; pts.push(v); }
+    pts.push(currentPrice);
+    return pts;
+  }
+  function ptsToSvg(pts, W, H, pad = 12) {
+    const mn = Math.min(...pts), mx = Math.max(...pts), range = mx - mn || 1;
+    return pts.map((p, i) => { const x = (i / (pts.length - 1)) * W; const y = pad + (1 - (p - mn) / range) * (H - pad * 2); return [x, y]; });
+  }
+  function drawChart() {
+    const wrap = document.getElementById("chartWrap");
+    if (!wrap) return;
+    const W = wrap.offsetWidth || 680, H = 260;
+    const svg = document.getElementById("chartSvg");
+    if (!svg) return;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const pts = generateHistoricalPrices(maxToken.price, activeTf);
+    livePoints[`MAX_${activeTf}`] = pts;
+    const coords = ptsToSvg(pts, W, H);
+    const isUp = maxToken.change24h >= 0;
+    const color = isUp ? "#caff00" : "#ff2d78";
+    const gradId = "cgMax";
+    const d = coords.map((c, i) => (i === 0 ? `M${c[0]},${c[1]}` : `L${c[0]},${c[1]}`)).join(" ");
+    const last = coords[coords.length - 1];
+    svg.innerHTML = `<defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.22"/><stop offset="75%" stop-color="${color}" stop-opacity="0.04"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${[0.25, 0.5, 0.75].map(y => `<line x1="0" y1="${y * H}" x2="${W}" y2="${y * H}" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>`).join("")}<path d="${d} L${last[0]},${H} L0,${H} Z" fill="url(#${gradId})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" opacity="0.9" filter="url(#glow)"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="${color}" opacity="0.95"/><circle cx="${last[0]}" cy="${last[1]}" r="9" fill="none" stroke="${color}" stroke-width="1" opacity="0.3"><animate attributeName="r" values="6;12;6" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.4;0;0.4" dur="2s" repeatCount="indefinite"/></circle>`;
+    svg._coords = coords; svg._pts = pts;
+  }
+  function initChartEvents() { 
+    const wrap = document.getElementById("chartWrap");
+    if (!wrap || wrap._listener) return;
+    wrap.addEventListener("mousemove", function(e) {
+      const rect = this.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const W = rect.width;
+      const svg = document.getElementById("chartSvg");
+      if (!svg._coords) return;
+      const coords = svg._coords, pts = svg._pts;
+      const idx = Math.min(Math.round((x / W) * (coords.length - 1)), coords.length - 1);
+      const [cx, cy] = coords[idx];
+      const yPx = (cy / 260) * rect.height;
+      document.getElementById("crosshairLine").style.cssText = `left:${x}px;opacity:1`;
+      document.getElementById("crosshairDot").style.cssText = `left:${(cx / svg.viewBox.baseVal.width) * rect.width}px;top:${yPx}px;opacity:1`;
+      const tt = document.getElementById("tooltip");
+      document.getElementById("ttPrice").textContent = "$" + pts[idx].toLocaleString('en', { minimumFractionDigits: 4 });
+      let hoursAgo = (idx === pts.length-1) ? "Now" : `${Math.round((pts.length-1-idx)* (activeTf==="1H"?1:activeTf==="4H"?4:activeTf==="1D"?24:activeTf==="1W"?168:720)/pts.length)}h ago`;
+      document.getElementById("ttTime").textContent = hoursAgo;
+      const ttX = Math.min(x + 14, rect.width - 130);
+      tt.style.cssText = `left:${ttX}px;top:${Math.max(yPx - 30, 0)}px;opacity:1`;
+    });
+    wrap.addEventListener("mouseleave", () => {
+      document.getElementById("crosshairLine").style.opacity = "0";
+      document.getElementById("crosshairDot").style.opacity = "0";
+      document.getElementById("tooltip").style.opacity = "0";
+    });
+    wrap._listener = true;
+  }
+  function updateWidgetHeader() {
+    const isUp = maxToken.change24h >= 0;
+    document.getElementById("priceEl") && (document.getElementById("priceEl").textContent = "$" + maxToken.price.toFixed(4));
+    if(document.getElementById("priceEl")) document.getElementById("priceEl").style.color = isUp ? "#caff00" : "#ff2d78";
+    if(document.getElementById("deltaEl")) { document.getElementById("deltaEl").innerHTML = `<i class="fas ${isUp ? 'fa-arrow-up' : 'fa-arrow-down'} mr-1"></i> ${Math.abs(maxToken.change24h).toFixed(2)}%`; document.getElementById("deltaEl").className = "delta " + (isUp ? "up" : "down"); }
+    const pts = livePoints[`MAX_${activeTf}`] || generateHistoricalPrices(maxToken.price, activeTf);
+    const mn = Math.min(...pts), mx = Math.max(...pts);
+    document.getElementById("statHigh") && (document.getElementById("statHigh").textContent = "$" + mx.toFixed(4));
+    document.getElementById("statLow") && (document.getElementById("statLow").textContent = "$" + mn.toFixed(4));
+    document.getElementById("statVol") && (document.getElementById("statVol").textContent = "$" + (maxToken.volume24h / 1e6).toFixed(1) + "M");
+    document.getElementById("statMcap") && (document.getElementById("statMcap").textContent = "$" + (maxToken.marketCap / 1e6).toFixed(1) + "M");
+    document.getElementById("statSupply") && (document.getElementById("statSupply").textContent = (maxToken.supply / 1e9).toFixed(1) + "B MAXT");
+  }
+  function tickPrice() {
+    const drift = (Math.random() - 0.49) * maxToken.price * 0.0006;
+    maxToken.price = Math.max(maxToken.price + drift, 0.01);
+    maxToken.change24h = ((maxToken.price - 1.00) / 1.00) * 100;
+    maxToken.high24h = Math.max(maxToken.high24h, maxToken.price);
+    maxToken.low24h = Math.min(maxToken.low24h, maxToken.price);
+    maxToken.marketCap = maxToken.supply * maxToken.price;
+    maxToken.volume24h = Math.max(1000000, maxToken.volume24h + (Math.random() - 0.5) * 40000);
+    updateWidgetHeader();
+    drawChart();
+    if (currentUser) updateDynamicOnly();
+  }
+
+  function updateDynamicOnly() {
+    if (!currentUser) return;
+    const wallet = wallets[currentUser.id];
+    if (wallet) document.getElementById("availableBalanceMain").innerHTML = `${wallet.available.toFixed(2)} MAXT`;
+    const bar = document.getElementById('userInfoBar');
+    if (bar) {
+      bar.innerHTML = `<div class="info-group"><span class="info-label">USUÁRIO</span><span class="info-value">${currentUser.name}</span></div>
+                       <div class="info-group"><span class="info-label">ID</span><span class="info-value">${currentUser.id} <i class="fas fa-copy copy-id" onclick="copyUserId()"></i></span></div>
+                       <div class="info-group"><span class="info-label">DISPONÍVEL</span><span class="info-value" id="availValue">${wallet.available.toFixed(2)} MAXT</span></div>
+                       <div class="info-group"><span class="info-label">BLOQUEADO</span><span class="info-value" id="lockedValue">${wallet.locked.toFixed(2)} MAXT</span></div>
+                       <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt mr-1"></i>Sair</button>`;
+    }
+    const tbody = document.getElementById('ledgerBody');
+    if (tbody) {
+      const userLedger = ledger.filter(l => l.userId === currentUser.id).slice(0, 15);
+      tbody.innerHTML = userLedger.map(l => `<tr><td>${new Date(l.timestamp).toLocaleString()}<\/td><td>${l.type}<\/td><td class="${l.type === 'withdrawal' ? 'text-red' : l.type === 'lock' ? 'text-yellow' : (l.amount >= 0 ? 'text-green' : 'text-red')}">${l.amount.toFixed(2)}<\/td><td>${l.currency === 'MAX' ? 'MAXT' : l.currency}<\/td></tr>`).join('');
+    }
+    const wListDiv = document.getElementById('userWithdrawalsList');
+    if (wListDiv) {
+      const userWithdrawals = withdrawals.filter(w => w.userId === currentUser.id).sort((a,b) => b.createdAt - a.createdAt);
+      wListDiv.innerHTML = userWithdrawals.map(w => `<div class="request-item ${w.status}"><div>${new Date(w.createdAt).toLocaleString()}</div><div>${w.amount} MAXT</div><div class="request-status ${w.status}">${w.status}</div></div>`).join('');
+      if(userWithdrawals.length === 0) wListDiv.innerHTML = '<div class="text-muted text-sm p-2">Nenhuma solicitação</div>';
+    }
+    const invDiv = document.getElementById('investmentsList');
+    if (invDiv) {
+      const activeInv = investments.filter(i => i.userId === currentUser.id && i.status === 'active');
+      invDiv.innerHTML = activeInv.map(i => `<div class="investment-item active"><div>${i.type.toUpperCase()} - ${i.amountUsdt} USDT</div><div>${i.yieldPercent}% em 90d</div><button class="btn-small" onclick="redeemInvestment(${i.id})">Resgatar</button></div>`).join('') || '<div class="text-muted text-sm p-2">Nenhum investimento ativo</div>';
+    }
+    renderChatMessages(); // atualiza chat se estiver aberto
+  }
+
+  // ==================== OPERAÇÕES ====================
+  function closeAllModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active')); }
+  window.closeAllModals = closeAllModals;
+  window.copyUserId = () => { if(currentUser) { navigator.clipboard.writeText(currentUser.id); showToast("ID copiado!", "success"); } };
+  function logout() { localStorage.removeItem('max_currentUser'); window.location.href = 'login.html'; }
+
+  window.generateDepositQR = () => {
+    const amount = parseFloat(document.getElementById('depositUsdtValue').value);
+    if (!amount || amount <= 0) return showToast("Valor inválido", "error");
+    const uniqueHash = "TRC20:TX" + Math.random().toString(36).substring(2, 15).toUpperCase();
+    const qrDiv = document.getElementById('depositQrArea');
+    qrDiv.innerHTML = `<div class="hash-text"><strong>Hash:</strong> ${uniqueHash}</div><div id="qrCodeDeposit" class="qrcode"></div><button class="btn mt-2" onclick="confirmDeposit(${amount}, '${uniqueHash}')">Confirmar Depósito</button>`;
+    new QRCode(document.getElementById("qrCodeDeposit"), { text: uniqueHash, width: 150, height: 150 });
+  };
+  window.confirmDeposit = (amountUSDT, hash) => {
+    if (!currentUser) return showToast("Login necessário", "error");
+    updateWalletBalance(currentUser.id, amountUSDT);
+    addLedgerEntry(currentUser.id, 'deposit', amountUSDT, 'USDT', { hash });
+    addLedgerEntry(currentUser.id, 'conversion', amountUSDT, 'MAXT', { from: 'USDT' });
+    showToast(`Depósito de ${amountUSDT} USDT convertido para ${amountUSDT} MAXT!`, "success");
+    closeAllModals();
+    document.getElementById('depositUsdtValue').value = '';
+    document.getElementById('depositQrArea').innerHTML = '';
+    updateDynamicOnly();
+  };
+  window.requestWithdrawWithQR = () => {
+    const amount = parseFloat(document.getElementById('withdrawAmountMax').value);
+    const address = document.getElementById('withdrawUsdtAddress').value;
+    if (!amount || amount <= 0 || !address) return showToast("Preencha todos os campos", "error");
+    if (wallets[currentUser.id].available < amount) return showToast("Saldo insuficiente", "error");
+    const code = prompt("Código 2FA (demo: 123456):");
+    if (code !== '123456') return showToast("2FA inválido", "error");
+    const uniqueHash = "Solicitação: " + Math.random().toString(36).substring(2, 10).toUpperCase();
+    const qrDiv = document.getElementById('withdrawQrArea');
+    qrDiv.innerHTML = `<div class="hash-text"><strong>Hash:</strong> ${uniqueHash}</div><div id="qrCodeWithdraw" class="qrcode"></div><button class="btn mt-2" onclick="finalizeWithdraw(${amount}, '${address}')">Confirmar Saque</button>`;
+    new QRCode(document.getElementById("qrCodeWithdraw"), { text: uniqueHash, width: 150, height: 150 });
+  };
+  window.finalizeWithdraw = (amountMAX, address) => {
+    if (!currentUser) return;
+    updateWalletBalance(currentUser.id, -amountMAX, amountMAX);
+    addLedgerEntry(currentUser.id, 'lock', amountMAX, 'MAXT', { pending: true, address });
+    withdrawals.unshift({ id: 'wd_' + Date.now(), userId: currentUser.id, amount: amountMAX, address, status: 'requested', createdAt: Date.now() });
+    persist();
+    showToast(`Saque de ${amountMAX} MAXT solicitado.`, "info");
+    closeAllModals();
+    document.getElementById('withdrawAmountMax').value = '';
+    document.getElementById('withdrawUsdtAddress').value = '';
+    document.getElementById('withdrawQrArea').innerHTML = '';
+    updateDynamicOnly();
+  };
+  window.transferMAX = () => {
+    if (!currentUser) return;
+    const targetId = document.getElementById('transferUserId').value.trim();
+    const amount = parseFloat(document.getElementById('transferAmount').value);
+    if (!targetId || !amount || amount <= 0) return showToast("ID e valor válidos", "error");
+    const targetUser = Object.values(users).find(u => u.id === targetId);
+    if (!targetUser) return showToast("ID não encontrado", "error");
+    if (targetUser.id === currentUser.id) return showToast("Não pode transferir para si mesmo", "error");
+    if (wallets[currentUser.id].available < amount) return showToast("Saldo insuficiente", "error");
+    updateWalletBalance(currentUser.id, -amount);
+    updateWalletBalance(targetUser.id, +amount);
+    addLedgerEntry(currentUser.id, 'transfer_out', -amount, 'MAXT', { to: targetUser.id });
+    addLedgerEntry(targetUser.id, 'transfer_in', amount, 'MAXT', { from: currentUser.id });
+    showToast(`Transferiu ${amount} MAXT para ID ${targetId}`, "success");
+    closeAllModals();
+    document.getElementById('transferUserId').value = '';
+    document.getElementById('transferAmount').value = '';
+    updateDynamicOnly();
+  };
+
+  // ==================== INVESTIMENTO ====================
+  let selectedPlanGlobal = null;
+  let selectedYieldGlobal = 0;
+  window.selectPlan = (plan, yieldPercent) => {
+    selectedPlanGlobal = plan;
+    selectedYieldGlobal = yieldPercent;
+    document.getElementById('investModal1').classList.remove('active');
+    const planNameMap = { ouro: 'Ouro', diamante: 'Diamante', alto_padrao: 'Alto Padrão' };
+    document.getElementById('selectedPlanName').innerText = planNameMap[plan];
+    document.getElementById('selectedYieldDisplay').innerText = `${yieldPercent}% em 90 dias`;
+    document.getElementById('investAmountMax2').value = '';
+    document.getElementById('investSummary2').style.display = 'none';
+    document.getElementById('confirmInvestBtn2').style.display = 'none';
+    document.getElementById('investModal2').classList.add('active');
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const amountInput = document.getElementById('investAmountMax2');
+    if (amountInput) {
+      amountInput.addEventListener('input', function() {
+        const amountMAX = parseFloat(this.value);
+        if (!selectedPlanGlobal) return;
+        if (amountMAX >= 220000) {
+          const startDate = new Date();
+          const endDate = new Date(); endDate.setDate(endDate.getDate() + 90);
+          const summaryDiv = document.getElementById('investSummary2');
+          summaryDiv.innerHTML = `<div style="font-weight: 600; margin-bottom: 12px; color: var(--acid); border-bottom: 1px solid var(--border); padding-bottom: 6px;">Resumo da operação</div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;"><span>Data de início</span><span style="font-weight: 500;">${startDate.toLocaleDateString('pt-BR')}</span></div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;"><span>Data de resgate (90 dias)</span><span style="font-weight: 500;">${endDate.toLocaleDateString('pt-BR')}</span></div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;"><span>Valor aplicado</span><span style="font-weight: 700; color: var(--green);">${amountMAX.toLocaleString('pt-BR')} MAXT</span></div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;"><span>Rentabilidade contratada</span><span style="font-weight: 700; color: var(--acid);">${selectedYieldGlobal}%</span></div>
+            <div style="margin-top: 12px; font-size: 0.7rem; color: var(--mid); border-top: 1px solid var(--border); padding-top: 8px;">⚠️ O valor ficará indisponível por 90 dias. Após o período, o rendimento será creditado automaticamente.</div>`;
+          if (summaryDiv.style.display !== 'block') { summaryDiv.style.display = 'block'; summaryDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+          document.getElementById('confirmInvestBtn2').style.display = 'block';
+        } else {
+          document.getElementById('investSummary2').style.display = 'none';
+          document.getElementById('confirmInvestBtn2').style.display = 'none';
+          if (amountMAX > 0 && amountMAX < 220000) {
+            const summaryDiv = document.getElementById('investSummary2');
+            summaryDiv.innerHTML = `<div style="color: var(--red); text-align: center;">Valor mínimo para investimento: 220.000 MAXT</div>`;
+            summaryDiv.style.display = 'block';
+          }
+        }
+      });
+    }
+  });
+  window.confirmFinalInvestment = () => {
+    if (!currentUser) return;
+    const amountMAX = parseFloat(document.getElementById('investAmountMax2').value);
+    if (!amountMAX || amountMAX < 220000) { showToast("Valor mínimo: 220.000 MAXT", "error"); return; }
+    if (!selectedPlanGlobal) { showToast("Erro: plano não selecionado", "error"); return; }
+    if (wallets[currentUser.id].available < amountMAX) { showToast("Saldo insuficiente em MAXT", "error"); return; }
+    if (!confirm(`Confirmar investimento de ${amountMAX.toLocaleString('pt-BR')} MAXT no plano ${selectedPlanGlobal.toUpperCase()} com rentabilidade de ${selectedYieldGlobal}% em 90 dias?`)) return;
+    updateWalletBalance(currentUser.id, -amountMAX, amountMAX);
+    const endDate = Date.now() + 90 * 24 * 60 * 60 * 1000;
+    investments.push({ id: Date.now(), userId: currentUser.id, type: selectedPlanGlobal, amountUsdt: amountMAX, startDate: Date.now(), endDate, status: 'active', yieldPercent: selectedYieldGlobal });
+    addLedgerEntry(currentUser.id, 'investment_lock', amountMAX, 'MAXT', { plan: selectedPlanGlobal, yield: selectedYieldGlobal });
+    persist();
+    showToast(`Investimento de ${amountMAX.toLocaleString('pt-BR')} MAXT em ${selectedPlanGlobal.toUpperCase()} realizado!`, "success");
+    closeAllModals();
+    selectedPlanGlobal = null;
+    document.getElementById('investAmountMax2').value = '';
+    document.getElementById('investSummary2').style.display = 'none';
+    document.getElementById('confirmInvestBtn2').style.display = 'none';
+    updateDynamicOnly();
+  };
+  window.redeemInvestment = (invId) => {
+    const inv = investments.find(i => i.id === invId);
+    if (!inv || inv.userId !== currentUser.id) return showToast("Investimento não encontrado", "error");
+    if (Date.now() < inv.endDate) return showToast("Ainda em período de 90 dias", "error");
+    const gain = inv.amountUsdt * (inv.yieldPercent / 100);
+    const total = inv.amountUsdt + gain;
+    updateWalletBalance(currentUser.id, total, -inv.amountUsdt);
+    addLedgerEntry(currentUser.id, 'investment_return', total, 'MAXT', { profit: gain });
+    inv.status = 'redeemed';
+    persist();
+    showToast(`Resgate de ${total.toFixed(2)} MAXT realizado!`, "success");
+    updateDynamicOnly();
+  };
+
+  function buildTfTabs() { 
+    const el = document.getElementById("tfRow"); 
+    if(!el) return; 
+    el.innerHTML = TFS.map(tf => `<button class="tf ${tf === activeTf ? "active" : ""}" data-tf="${tf}">${tf}</button>`).join(""); 
+    el.querySelectorAll(".tf").forEach(btn => btn.addEventListener("click", function() { activeTf = this.dataset.tf; document.querySelectorAll(".tf").forEach(b => b.classList.remove("active")); this.classList.add("active"); drawChart(); })); 
+  }
+
+  function renderDashboard() {
+    if (!currentUser) return;
+    document.getElementById('balanceHeader').style.display = 'block';
+    document.getElementById('userInfoBar').style.display = 'flex';
+    document.getElementById('bottomMenu').style.display = 'flex';
+    const main = document.getElementById('mainArea');
+    const userLedger = ledger.filter(l => l.userId === currentUser.id).slice(0, 15);
+    main.innerHTML = `
+      <div class="widget">
+        <div class="hdr"><div class="hdr__left"><div class="token-icon">$</div><div><div class="hdr__sym">MAXT</div><div class="hdr__name">MAX Token <span class="live-dot"></span>Live</div></div></div><div class="hdr__right"><div class="price" id="priceEl">$1.0000</div><div class="delta up" id="deltaEl">▲ 0.00%</div></div></div>
+        <div class="tf-row" id="tfRow"></div>
+        <div class="chart-wrap" id="chartWrap"><svg id="chartSvg" viewBox="0 0 680 240" preserveAspectRatio="none"></svg><div class="crosshair-line" id="crosshairLine"></div><div class="crosshair-dot" id="crosshairDot"></div><div class="tooltip" id="tooltip"><div class="tooltip__price" id="ttPrice"></div><div class="tooltip__time" id="ttTime"></div></div></div>
+        <div class="stats"><div><div class="stat__label">24h High</div><div class="stat__val up" id="statHigh">—</div></div><div><div class="stat__label">24h Low</div><div class="stat__val down" id="statLow">—</div></div><div><div class="stat__label">Volume</div><div class="stat__val" id="statVol">—</div></div><div><div class="stat__label">Mkt Cap</div><div class="stat__val" id="statMcap">—</div></div><div><div class="stat__label">Supply</div><div class="stat__val" id="statSupply">—</div></div></div>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="glass-card p-5"><div class="card-title">Ledger</div><table class="ledger-table"><thead><tr><th>Data/Hora</th><th>Tipo</th><th>Valor</th><th>Moeda</th></tr></thead><tbody id="ledgerBody">${userLedger.map(l => `<tr><td>${new Date(l.timestamp).toLocaleString()}<\/td><td>${l.type}<\/td><td class="${l.type === 'withdrawal' ? 'text-red' : l.type === 'lock' ? 'text-yellow' : (l.amount >= 0 ? 'text-green' : 'text-red')}">${l.amount.toFixed(2)}<\/td><td>${l.currency === 'MAX' ? 'MAXT' : l.currency}<\/td></tr>`).join('')}</tbody></table></div>
+        <div class="glass-card p-5"><div class="card-title">Solicitações & Investimentos</div><div class="requests-card"><div class="card-title">Saques solicitados</div><div id="userWithdrawalsList"></div></div><div class="investments-card"><div class="card-title">Investimentos ativos</div><div id="investmentsList"></div></div></div>
+      </div>`;
+    buildTfTabs();
+    initChartEvents();
+    drawChart();
+    updateWidgetHeader();
+    updateDynamicOnly();
+  }
+
+  document.querySelectorAll('.menu-btn').forEach(btn => btn.addEventListener('click', () => { closeAllModals(); document.getElementById(btn.dataset.modal).classList.add('active'); }));
+  renderDashboard();
+  setInterval(tickPrice, 2500);
+  setInterval(() => { if(currentUser) updateDynamicOnly(); }, 4000);
+</script>
+</body>
+</html>
