@@ -6,13 +6,14 @@
   <title>MAXT Admin | Personnalité Select</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <!-- jQuery e DataTables com extensão Responsive -->
+  <!-- jQuery e DataTables com Responsive -->
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
   <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
   <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
   <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
   <style>
+    /* VARIÁVEIS */
     :root {
       --bg: #06070a;
       --surface: #0d0f14;
@@ -65,7 +66,7 @@
       min-height: 100vh;
       position: relative;
     }
-    /* ========== SIDEBAR MOBILE/DESKTOP ========== */
+    /* SIDEBAR (responsiva) */
     .sidebar {
       position: fixed;
       left: 0;
@@ -87,7 +88,6 @@
     .sidebar.collapsed .nav-item span,
     .sidebar.collapsed .sidebar-footer span { display: none; }
     .sidebar.collapsed .nav-item { justify-content: center; padding: 12px 0; }
-    .sidebar.collapsed .sidebar-header { justify-content: center; }
     .sidebar-header {
       padding: 20px 16px;
       border-bottom: 1px solid var(--border);
@@ -191,6 +191,7 @@
       width: 100%;
       outline: none;
     }
+    /* BOTÕES */
     .btn-logout, .action-btn {
       background: var(--surface-3);
       border: none;
@@ -201,6 +202,7 @@
       font-size: 0.7rem;
       transition: 0.2s;
       margin: 2px;
+      white-space: nowrap;
     }
     .btn-logout {
       background: rgba(255,42,74,0.2);
@@ -228,39 +230,62 @@
       font-family: monospace;
       color: var(--acid);
     }
-    /* TABELAS RESPONSIVAS */
+    /* TABELAS RESPONSIVAS - SOLUÇÃO DEFINITIVA */
     .data-table-wrapper {
       background: var(--surface-2);
       border-radius: 20px;
-      padding: 16px;
-      overflow-x: auto;
+      padding: 8px;
       margin-top: 20px;
+      overflow-x: auto;
+      width: 100%;
     }
     table.dataTable {
       width: 100% !important;
       border-collapse: collapse;
-      min-width: 600px; /* força rolagem em mobile */
+      min-width: 700px; /* força rolagem horizontal em mobile */
     }
     table.dataTable thead th {
       background: var(--surface-3);
       color: var(--acid);
       border-bottom: 1px solid var(--border);
-      padding: 10px 6px;
+      padding: 10px 8px;
       font-size: 0.75rem;
+      white-space: nowrap;
     }
     table.dataTable tbody td {
       padding: 8px 6px;
       border-bottom: 1px solid var(--border);
       color: var(--text);
       font-size: 0.75rem;
+      word-break: break-word;
     }
     table.dataTable tbody tr:hover {
       background: var(--table-hover);
     }
-    /* DataTables sobreposição */
+    /* Botões de ação dentro da tabela: empilhar em mobile */
+    @media (max-width: 600px) {
+      table.dataTable tbody td:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: flex-start;
+        background: var(--surface-3);
+        border-radius: 12px;
+        margin-top: 6px;
+        margin-bottom: 6px;
+        padding: 8px;
+      }
+      .action-btn {
+        white-space: normal;
+        text-align: center;
+        width: 100%;
+      }
+    }
+    /* DataTables info e paginação */
     .dataTables_info, .dataTables_paginate {
       margin-top: 16px;
       font-size: 0.7rem;
+      text-align: center;
     }
     .paginate_button {
       background: var(--surface-3);
@@ -270,6 +295,7 @@
       border-radius: 20px;
       cursor: pointer;
       color: var(--text);
+      display: inline-block;
     }
     .paginate_button.current {
       background: var(--acid);
@@ -347,20 +373,18 @@
     }
     .settings-group { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
     .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .badge { padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; }
+    .badge { padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; display: inline-block; }
     .badge-active { background: rgba(0,255,136,0.2); color: var(--green); }
     .badge-suspended { background: rgba(255,171,0,0.2); color: var(--yellow); }
     .badge-banned { background: rgba(255,42,74,0.2); color: var(--red); }
     .badge-pending { background: rgba(255,171,0,0.2); color: var(--yellow); }
-    /* Ajustes mobile */
     @media (max-width: 600px) {
       .main-content { padding: 12px; }
       .topbar h1 { font-size: 1.1rem; }
-      .search-box { max-width: 180px; }
+      .search-box { max-width: 160px; }
       .stat-card .value { font-size: 1.4rem; }
-      .action-btn, .btn-logout { font-size: 0.65rem; padding: 4px 8px; }
-      .data-table-wrapper { padding: 8px; }
-      table.dataTable thead th, table.dataTable tbody td { font-size: 0.7rem; padding: 6px 4px; }
+      .data-table-wrapper { padding: 4px; }
+      table.dataTable tbody td { font-size: 0.7rem; padding: 6px 4px; }
       .modal-container { padding: 16px; }
     }
   </style>
@@ -432,15 +456,15 @@
     </div>
 
     <!-- BANIDOS / SUSPENSOS -->
-    <div id="bannedSection" class="section"><div class="data-table-wrapper"><h3 style="color: var(--acid);">Usuários Banidos</h3><table id="bannedTable" class="display responsive"><thead><th>ID</th><th>Nome</th><th>E-mail</th><th>IP</th><th>Saldo</th></thead><tbody id="bannedTableBody"></tbody></table></div></div>
-    <div id="suspendedSection" class="section"><div class="data-table-wrapper"><h3 style="color: var(--acid);">Usuários Suspensos</h3><table id="suspendedTable" class="display responsive"><thead><th>ID</th><th>Nome</th><th>E-mail</th><th>IP</th><th>Saldo</th></thead><tbody id="suspendedTableBody"></tbody></table></div></div>
+    <div id="bannedSection" class="section"><div class="data-table-wrapper"><h3 style="color: var(--acid);">Usuários Banidos</h3><table id="bannedTable" class="display responsive"><thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>IP</th><th>Saldo</th></tr></thead><tbody id="bannedTableBody"></tbody></table></div></div>
+    <div id="suspendedSection" class="section"><div class="data-table-wrapper"><h3 style="color: var(--acid);">Usuários Suspensos</h3><table id="suspendedTable" class="display responsive"><thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>IP</th><th>Saldo</th></tr></thead><tbody id="suspendedTableBody"></tbody></table></div></div>
 
     <!-- DEPÓSITOS -->
     <div id="depositsSection" class="section">
       <div class="data-table-wrapper">
         <h3 style="color: var(--acid);">Histórico de Depósitos</h3>
         <table id="depositsTable" class="display responsive">
-          <thead><th>Data</th><th>Usuário (ID)</th><th>Valor</th><th>Moeda</th></thead>
+          <thead><tr><th>Data</th><th>Usuário (ID)</th><th>Valor</th><th>Moeda</th></tr></thead>
           <tbody id="depositsList"></tbody>
         </table>
       </div>
@@ -451,7 +475,7 @@
       <div class="data-table-wrapper">
         <h3 style="color: var(--acid);">Solicitações de Saque</h3>
         <table id="withdrawalsTable" class="display responsive">
-          <thead><th>Data</th><th>Usuário</th><th>Valor (MAXT)</th><th>Endereço</th><th>Status</th><th>Ações</th></thead>
+          <thead><tr><th>Data</th><th>Usuário</th><th>Valor (MAXT)</th><th>Endereço</th><th>Status</th><th>Ações</th></tr></thead>
           <tbody id="withdrawalsList"></tbody>
         </table>
       </div>
@@ -462,7 +486,7 @@
       <div class="data-table-wrapper">
         <h3 style="color: var(--acid);">Transferências</h3>
         <table id="transfersTable" class="display responsive">
-          <thead><th>Data</th><th>De (ID)</th><th>Para (ID)</th><th>Valor (MAXT)</th></thead>
+          <thead><tr><th>Data</th><th>De (ID)</th><th>Para (ID)</th><th>Valor (MAXT)</th></tr></thead>
           <tbody id="transfersList"></tbody>
         </table>
       </div>
@@ -473,7 +497,7 @@
       <div class="data-table-wrapper">
         <h3 style="color: var(--acid);">Investimentos Ativos</h3>
         <table id="investmentsTable" class="display responsive">
-          <thead><th>Usuário</th><th>Plano</th><th>Valor (USDT)</th><th>Rendimento</th><th>Resgate</th></thead>
+          <thead><tr><th>Usuário</th><th>Plano</th><th>Valor (USDT)</th><th>Rendimento</th><th>Resgate</th></tr></thead>
           <tbody id="investmentsList"></tbody>
         </table>
       </div>
@@ -484,7 +508,7 @@
       <div class="data-table-wrapper">
         <h3 style="color: var(--acid);">Resgates Realizados</h3>
         <table id="redeemsTable" class="display responsive">
-          <thead><th>Usuário</th><th>Plano</th><th>Valor</th><th>Data Resgate</th></thead>
+          <thead><tr><th>Usuário</th><th>Plano</th><th>Valor</th><th>Data Resgate</th></tr></thead>
           <tbody id="redeemsList"></tbody>
         </table>
       </div>
@@ -495,7 +519,7 @@
       <div class="data-table-wrapper">
         <h3 style="color: var(--acid);">Registro Geral (Ledger)</h3>
         <table id="ledgerTable" class="display responsive">
-          <thead><th>Data</th><th>ID Usuário</th><th>Nome</th><th>IP</th><th>Tipo</th><th>Valor</th><th>Moeda</th></thead>
+          <thead><tr><th>Data</th><th>ID Usuário</th><th>Nome</th><th>IP</th><th>Tipo</th><th>Valor</th><th>Moeda</th></tr></thead>
           <tbody id="ledgerList"></tbody>
         </table>
       </div>
@@ -506,7 +530,7 @@
       <div class="data-table-wrapper">
         <h3 style="color: var(--acid);">Mensagens dos Usuários</h3>
         <table id="messagesTable" class="display responsive">
-          <thead><th>Data</th><th>Usuário</th><th>Mensagem</th><th>Ações</th></thead>
+          <thead><tr><th>Data</th><th>Usuário</th><th>Mensagem</th><th>Ações</th></tr></thead>
           <tbody id="messagesList"></tbody>
         </table>
       </div>
@@ -517,7 +541,7 @@
       <div class="data-table-wrapper">
         <h3 style="color: var(--acid);">Agenda de Resgates</h3>
         <table id="scheduleTable" class="display responsive">
-          <thead><th>ID Usuário</th><th>Email</th><th>Data Lembrete</th><th>Ações</th></thead>
+          <thead><tr><th>ID Usuário</th><th>Email</th><th>Data Lembrete</th><th>Ações</th></tr></thead>
           <tbody id="scheduleList"></tbody>
         </table>
         <button class="action-btn" style="margin-top: 20px;" onclick="openAddScheduleModal()">+ Adicionar lembrete</button>
@@ -657,6 +681,7 @@
     if (usersTable) usersTable.destroy();
     usersTable = $('#usersTable').DataTable({
       responsive: true,
+      scrollX: true,
       pageLength: 25,
       language: { info: "_START_ a _END_ de _TOTAL_ registros" },
       dom: '<"top"i>rt<"bottom"p>',
@@ -688,21 +713,16 @@
         row.insertCell(4).innerHTML = w.available.toFixed(2);
       }
     });
-    $('#bannedTable').DataTable({ responsive: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
-    $('#suspendedTable').DataTable({ responsive: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+    $('#bannedTable').DataTable({ responsive: true, scrollX: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+    $('#suspendedTable').DataTable({ responsive: true, scrollX: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
   }
 
   function renderDeposits() {
     const tbody = document.getElementById('depositsList');
     if (!tbody) return;
     const deposits = ledger.filter(l => l.type === 'deposit' || l.type === 'conversion');
-    tbody.innerHTML = deposits.map(d => `<tr>
-      <td>${new Date(d.timestamp).toLocaleString()}</td>
-      <td>${d.userId} (${users[d.userId]?.name || '?'})</td>
-      <td>${d.amount}</td>
-      <td>${d.currency}</td>
-    </tr>`).join('');
-    $('#depositsTable').DataTable({ responsive: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+    tbody.innerHTML = deposits.map(d => `<tr><td>${new Date(d.timestamp).toLocaleString()}</td><td>${d.userId} (${users[d.userId]?.name || '?'})</td><td>${d.amount}</td><td>${d.currency}</td></tr>`).join('');
+    $('#depositsTable').DataTable({ responsive: true, scrollX: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
   }
 
   function renderWithdrawals() {
@@ -710,70 +730,40 @@
     if (!tbody) return;
     tbody.innerHTML = withdrawals.map(w => {
       const user = users[w.userId] || { name: 'Desconhecido' };
-      return `<tr>
-        <td>${new Date(w.createdAt).toLocaleString()}</td>
-        <td>${user.name} (${w.userId})</td>
-        <td>${w.amount}</td>
-        <td>${w.address}</td>
-        <td><span class="badge ${w.status === 'requested' ? 'badge-pending' : (w.status === 'approved' ? 'badge-active' : 'badge-banned')}">${w.status}</span></td>
-        <td>${w.status === 'requested' ? `<button class="action-btn" onclick="adminApproveSingleWithdrawal('${w.id}')">Aprovar</button> <button class="action-btn" onclick="adminRejectSingleWithdrawal('${w.id}')">Rejeitar</button>` : '-'}</td>
-      </tr>`;
+      return `<tr><td>${new Date(w.createdAt).toLocaleString()}</td><td>${user.name} (${w.userId})</td><td>${w.amount}</td><td>${w.address}</td><td><span class="badge ${w.status === 'requested' ? 'badge-pending' : (w.status === 'approved' ? 'badge-active' : 'badge-banned')}">${w.status}</span></td><td>${w.status === 'requested' ? `<button class="action-btn" onclick="adminApproveSingleWithdrawal('${w.id}')">Aprovar</button> <button class="action-btn" onclick="adminRejectSingleWithdrawal('${w.id}')">Rejeitar</button>` : '-'}</td></tr>`;
     }).join('');
-    $('#withdrawalsTable').DataTable({ responsive: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+    $('#withdrawalsTable').DataTable({ responsive: true, scrollX: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
   }
 
   function renderTransfers() {
     const tbody = document.getElementById('transfersList');
     if (!tbody) return;
     const transfers = ledger.filter(l => l.type === 'transfer_out' || l.type === 'transfer_in');
-    tbody.innerHTML = transfers.map(t => `<tr>
-      <td>${new Date(t.timestamp).toLocaleString()}</td>
-      <td>${t.userId} (${users[t.userId]?.name || '?'})</td>
-      <td>${t.meta?.to || t.meta?.from || '-'}</td>
-      <td>${t.amount}</td>
-    </tr>`).join('');
-    $('#transfersTable').DataTable({ responsive: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+    tbody.innerHTML = transfers.map(t => `<tr><td>${new Date(t.timestamp).toLocaleString()}</td><td>${t.userId} (${users[t.userId]?.name || '?'})</td><td>${t.meta?.to || t.meta?.from || '-'}</td><td>${t.amount}</td></tr>`).join('');
+    $('#transfersTable').DataTable({ responsive: true, scrollX: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
   }
 
   function renderInvestments() {
     const tbody = document.getElementById('investmentsList');
     if (!tbody) return;
     const active = investments.filter(i => i.status === 'active');
-    tbody.innerHTML = active.map(i => `<tr>
-      <td>${users[i.userId]?.name || i.userId}</td>
-      <td>${i.type.toUpperCase()}</td>
-      <td>${i.amountUsdt}</td>
-      <td>${i.yieldPercent}%</td>
-      <td>${new Date(i.endDate).toLocaleDateString()}</td>
-    </tr>`).join('');
-    $('#investmentsTable').DataTable({ responsive: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+    tbody.innerHTML = active.map(i => `<tr><td>${users[i.userId]?.name || i.userId}</td><td>${i.type.toUpperCase()}</td><td>${i.amountUsdt}</td><td>${i.yieldPercent}%</td><td>${new Date(i.endDate).toLocaleDateString()}</td></tr>`).join('');
+    $('#investmentsTable').DataTable({ responsive: true, scrollX: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
   }
 
   function renderRedeems() {
     const tbody = document.getElementById('redeemsList');
     if (!tbody) return;
     const redeemed = investments.filter(i => i.status === 'redeemed');
-    tbody.innerHTML = redeemed.map(i => `<tr>
-      <td>${users[i.userId]?.name || i.userId}</td>
-      <td>${i.type}</td>
-      <td>${i.amountUsdt}</td>
-      <td>${new Date(i.endDate).toLocaleDateString()}</td>
-    </tr>`).join('');
-    $('#redeemsTable').DataTable({ responsive: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+    tbody.innerHTML = redeemed.map(i => `<tr><td>${users[i.userId]?.name || i.userId}</td><td>${i.type}</td><td>${i.amountUsdt}</td><td>${new Date(i.endDate).toLocaleDateString()}</td></tr>`).join('');
+    $('#redeemsTable').DataTable({ responsive: true, scrollX: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
   }
 
   function renderLedger() {
     const tbody = document.getElementById('ledgerList');
     if (!tbody) return;
-    tbody.innerHTML = ledger.slice(0, 200).map(l => `<tr>
-      <td>${new Date(l.timestamp).toLocaleString()}</td>
-      <td>${l.userId} (${users[l.userId]?.name || '?'})</td>
-      <td>${users[l.userId]?.ip || '-'}</td>
-      <td>${l.type}</td>
-      <td>${l.amount}</td>
-      <td>${l.currency}</td>
-    </tr>`).join('');
-    $('#ledgerTable').DataTable({ responsive: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, order: [[0, 'desc']], destroy: true });
+    tbody.innerHTML = ledger.slice(0, 200).map(l => `<tr><td>${new Date(l.timestamp).toLocaleString()}</td><td>${l.userId} (${users[l.userId]?.name || '?'})</td><td>${users[l.userId]?.ip || '-'}</td><td>${l.type}</td><td>${l.amount}</td><td>${l.currency}</td></tr>`).join('');
+    $('#ledgerTable').DataTable({ responsive: true, scrollX: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, order: [[0, 'desc']], destroy: true });
   }
 
   function renderMessages() {
@@ -782,27 +772,17 @@
     const sorted = [...messages].sort((a,b) => b.timestamp - a.timestamp).slice(0, 100);
     tbody.innerHTML = sorted.map(m => {
       const sender = m.isAdmin ? 'Admin' : (m.userName || 'Usuário');
-      return `<td>
-        <td>${new Date(m.timestamp).toLocaleString()}</td>
-        <td>${sender} (${m.userEmail || m.userId})</td>
-        <td>${m.message}</td>
-        <td><button class="action-btn" onclick="replyToUser('${m.userId}')">Responder</button></td>
-      </tr>`;
+      return `<tr><td>${new Date(m.timestamp).toLocaleString()}</td><td>${sender} (${m.userEmail || m.userId})</td><td>${m.message}</td><td><button class="action-btn" onclick="replyToUser('${m.userId}')">Responder</button></td></tr>`;
     }).join('');
     if ($.fn.DataTable.isDataTable('#messagesTable')) $('#messagesTable').DataTable().destroy();
-    $('#messagesTable').DataTable({ responsive: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, order: [[0, 'desc']] });
+    $('#messagesTable').DataTable({ responsive: true, scrollX: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, order: [[0, 'desc']] });
   }
 
   function renderSchedule() {
     const tbody = document.getElementById('scheduleList');
     if (!tbody) return;
-    tbody.innerHTML = schedules.map(s => `<tr>
-      <td>${s.userId} (${s.userName || '?'})</td>
-      <td>${s.userEmail}</td>
-      <td>${new Date(s.date).toLocaleDateString()}</td>
-      <td><button class="action-btn" onclick="deleteSchedule('${s.id}')">Remover</button></td>
-    </tr>`).join('');
-    $('#scheduleTable').DataTable({ responsive: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
+    tbody.innerHTML = schedules.map(s => `<tr><td>${s.userId} (${s.userName || '?'})</td><td>${s.userEmail}</td><td>${new Date(s.date).toLocaleDateString()}</td><td><button class="action-btn" onclick="deleteSchedule('${s.id}')">Remover</button></td></tr>`).join('');
+    $('#scheduleTable').DataTable({ responsive: true, scrollX: true, dom: '<"top"i>rt<"bottom"p>', pageLength: 25, destroy: true });
   }
 
   // ==================== FUNÇÕES ADMIN ====================
